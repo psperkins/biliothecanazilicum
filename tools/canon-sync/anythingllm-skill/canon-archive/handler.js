@@ -383,10 +383,16 @@ module.exports.runtime = {
           const at = lines.findIndex((l) => bare(l) === bare(s.heading) ||
             (level && (l.match(/^#+/) || [""])[0] === level && numeral(l) && numeral(l) === numeral(s.heading)));
           if (at >= 0) body = lines.slice(at + 1).join("\n").trim();
-          // A short sign-off after a final rule (*** or ---) is chat, not part of the section.
+          // Text after a rule (*** or ---) is the Librarian's notes or sign-off, not the section: if the
+          // section itself had no rule, cut at the first one, however long the notes; otherwise cut only
+          // a short sign-off after the last one.
+          const isRule = (l) => /^\s*([*_-])(\s*\1){2,}\s*$/.test(l);
           const tail = body.split("\n");
-          const rule = tail.map((l) => /^\s*([*_-])(\s*\1){2,}\s*$/.test(l)).lastIndexOf(true);
-          if (rule > 0 && words(tail.slice(rule + 1).join(" ")) <= 80) body = tail.slice(0, rule).join("\n").trim();
+          let notesDropped = 0;
+          const cut = s.body.split("\n").some(isRule)
+            ? (() => { const r = tail.map(isRule).lastIndexOf(true); return r > 0 && words(tail.slice(r + 1).join(" ")) <= 80 ? r : -1; })()
+            : tail.findIndex(isRule);
+          if (cut > 0) { notesDropped = words(tail.slice(cut + 1).join(" ")); body = tail.slice(0, cut).join("\n").trim(); }
           if (!body) return "Nothing was changed: the new section text is empty.";
           // A blank line after the heading and before the next one (the last section ends with a newline).
           sections[found.index] = { heading: s.heading, body: `\n${body}\n` };
@@ -397,7 +403,8 @@ module.exports.runtime = {
           say(`revised section ${found.index + 1} of ${hit.stage}/${hit.name}`);
           return `Revised section ${found.index + 1} ("${label}") of ${hit.stage}/${hit.name} (${body.length} characters` +
             `${fromReply ? ", taken from your previous reply" : ""}${autoSection ? "; this was the section last read" : ""}); ` +
-            `the other ${sections.length - 1} sections are unchanged. It now begins: "${preview(body)}".${backupNote} Tell the user this exactly.`;
+            `the other ${sections.length - 1} sections are unchanged. It now begins: "${preview(body)}".` +
+            `${notesDropped ? ` ${notesDropped} words of notes after a *** or --- line in the reply were left out of the file.` : ""}${backupNote} Tell the user this exactly.`;
         }
         // Whole-file revise: refuse if it would throw away most of a sectioned file, which is what
         // happens when one section's reply is saved without naming the section.
