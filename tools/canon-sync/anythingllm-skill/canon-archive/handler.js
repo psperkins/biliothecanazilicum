@@ -298,7 +298,7 @@ module.exports.runtime = {
             `work on whole. Do not write, quote, summarise or editorialise any of it. Reply only with this list of its sections ` +
             `and ask the user which one to read, e.g. "/read ${hit.name} section 1 …":\n${outline(sections)}`;
         }
-        return `${hit.stage}/${hit.name}:\n\n${content}`;
+        return `${hit.stage}/${hit.name}:${askedNothingElse ? ` ${DEFAULT_REMARKS.replace(/this section/g, "this file").replace("Keep the section heading as the first line. ", "")}` : ""}\n\n${content}`;
       }
 
       if (action === "recall") return await recall(file || title);
