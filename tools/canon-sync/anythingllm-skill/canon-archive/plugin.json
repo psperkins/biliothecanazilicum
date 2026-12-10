@@ -88,8 +88,8 @@
       "call": "{\"action\": \"read\", \"file\": \"nazili_pronunciation_guide.md\"}"
     },
     {
-      "prompt": "Read the-art-of-transmission.md section IV and provide inline editorial remarks",
-      "call": "{\"action\": \"read\", \"file\": \"the-art-of-transmission.md\", \"section\": \"IV\"}"
+      "prompt": "the-art-of-transmission.md [4]",
+      "call": "{\"action\": \"read\", \"file\": \"the-art-of-transmission.md\", \"section\": \"4\"}"
     }
   ],
   "entrypoint": {
@@ -128,7 +128,7 @@
       },
       "section": {
         "type": "string",
-        "description": "read/revise only: one section of a long file, named the way the user names it, e.g. \"IV\", \"4\" or words from its heading such as \"Bhavai\". Pass it whenever the user mentions a section, part or chapter. read then returns only that section; revise replaces only that section and leaves the rest of the file untouched. Files over about 4,500 words can only be read one section at a time."
+        "description": "read/revise only: one section of a long file. The user usually writes it in square brackets after the file name, e.g. \"the-art-of-transmission.md [1]\": pass \"1\" here (also \"IV\", or heading words like \"Bhavai\"). If unsure, pass the file name with the brackets and the tool will sort it out. read returns only that section; revise replaces only that section. Files over about 4,500 words can only be read one section at a time."
       }
     }
   },

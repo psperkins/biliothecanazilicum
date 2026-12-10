@@ -101,14 +101,25 @@ function findSection(sections, wanted) {
 // "section IV", "part 4", "section-xiii" in a file name or message -> "IV" / "4" / "xiii".
 const SECTION_WORD = /(?:^|[\s,;:._-])(?:section|part|chapter|sect?\.?)[\s._-]*([ivxlc]+|\d+)\b/i;
 
-// Local models often put the section into the file name ("the-art-of-transmission section 1")
-// instead of the section field. Split it back out.
+// The quick form: "the-art-of-transmission.md [1]", "[IV]" or "[Bhavai]".
+const SECTION_BRACKET = /\[\s*(?!section\s*\])([^\]\n]{1,40}?)\s*\]/i;
+const sectionIn = (s) => { const m = String(s || "").match(SECTION_BRACKET) || String(s || "").match(SECTION_WORD); return m ? { at: m.index, section: m[1] } : null; };
+
+// Local models often put the section into the file name ("the-art-of-transmission [1]",
+// "… section 1") instead of the section field. Split it back out.
 function splitFileSection(file) {
   const raw = String(file || "").trim();
-  const m = raw.match(SECTION_WORD);
+  const m = sectionIn(raw);
   if (!m) return { file: raw, section: null };
-  return { file: raw.slice(0, m.index).replace(/[\s,;:._-]+$/, "").trim(), section: m[1] };
+  return { file: raw.slice(0, m.at).replace(/[\s,;:._-]+$/, "").trim(), section: m.section };
 }
+
+// What /read does with a section when the user asks for nothing else.
+const DEFAULT_REMARKS =
+  "The user asked for nothing else, so give inline editorial remarks: reproduce this section word for word, " +
+  "with your remarks inserted inline in square brackets right after the sentences they concern, e.g. " +
+  "[Editor: …]. Keep the section heading as the first line. Do not add a greeting, introduction, summary or " +
+  "sign-off before or after the section, so the reply can be saved straight back with /revise.";
 
 const outline = (sections) => sections.map((s, i) => `${i + 1}. ${s.heading.replace(/^#+\s*/, "")} (${words(s.body)} words)`).join("\n");
 
@@ -132,8 +143,9 @@ module.exports.runtime = {
       const dir = path.join(source, stage);
       return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => TEXT.test(f) && !f.startsWith(".")).sort() : [];
     };
-    // Find a file by exact name, or by name without extension / slugged title, in any stage.
-    const locate = (name) => {
+    // Find a file by exact name, or by name without extension / slugged title, in any stage; failing
+    // that, the one file whose name contains all the words given ("art of transmission").
+    const locate = (name, loose_ok = true) => {
       if (!name) return null;
       const wanted = path.basename(String(name));
       const loose = slug(wanted.replace(TEXT, ""));
@@ -142,7 +154,13 @@ module.exports.runtime = {
           if (f === wanted || slug(f.replace(TEXT, "")) === loose) return { stage, name: f, full: path.join(source, stage, f) };
         }
       }
-      return null;
+      if (!loose_ok) return null;
+      const want = loose.split("-").filter((w) => w && !["the", "a", "an", "of", "and"].includes(w));
+      if (!want.length) return null;
+      const hits = STAGES.flatMap((stage) => files(stage)
+        .filter((f) => { const s = `-${slug(f.replace(TEXT, ""))}-`; return want.every((w) => s.includes(`-${w}-`)); })
+        .map((f) => ({ stage, name: f, full: path.join(source, stage, f) })));
+      return hits.length === 1 ? hits[0] : null;
     };
     // The Librarian's most recent real reply in this chat thread, read from AnythingLLM's own database,
     // so long text never has to be copied into a tool call. Replies to archive commands that change or
@@ -227,15 +245,25 @@ module.exports.runtime = {
 
     // For read and revise, find the section wherever it ended up: the section field, the file name,
     // or the user's own message (the preset text plus what they typed, e.g. "… section I and …").
+    let askedNothingElse = false;
     if ((action === "read" || action === "revise") && file) {
       const fromFile = splitFileSection(file);
       if (fromFile.section && !locate(file) && locate(fromFile.file)) { file = fromFile.file; section = section || fromFile.section; }
+      const users = (this.super?._chats || []).filter((c) => c.from === "USER");
+      const said = String(users[users.length - 1]?.content || "");
+      // What the user typed after the preset: from the file name onwards (the preset text ends with ":").
+      const typed = said.includes(":") ? said.slice(said.lastIndexOf(":") + 1) : said.replace(/^@agent\s*/i, "").replace(/^\/\w+\s*/, "");
       if (!section) {
-        const users = (this.super?._chats || []).filter((c) => c.from === "USER");
-        const said = String(users[users.length - 1]?.content || "");
-        const m = said.match(SECTION_WORD);
-        if (m && said.toLowerCase().includes(slug(String(file).replace(TEXT, "")).split("-")[0])) section = m[1];
+        // Brackets only in what the user typed; the preset text before it is not theirs.
+        const w = said.match(SECTION_WORD);
+        const m = sectionIn(typed) || (w ? { section: w[1] } : null);
+        if (m) section = m.section;
       }
+      // "/read file [1]" with nothing more: the request is the default, inline editorial remarks.
+      const rest = typed.replace(SECTION_BRACKET, " ").replace(SECTION_WORD, " ")
+        .replace(/\S+\.(md|txt)\b/gi, " ").split(/\s+/).filter(Boolean);
+      const fileWords = slug(String(file).replace(TEXT, "")).split("-");
+      askedNothingElse = rest.filter((w) => !fileWords.includes(slug(w))).length === 0;
     }
 
     try {
@@ -260,7 +288,8 @@ module.exports.runtime = {
           ledger("read", `${hit.stage}/${hit.name}`, `section ${found.index + 1} "${s.heading.replace(/^#+\s*/, "")}"`);
           say(`read section ${found.index + 1} of ${hit.stage}/${hit.name}`);
           return `${hit.stage}/${hit.name}, section ${found.index + 1} of ${sections.length} ` +
-            `(${words(s.body)} words). This is only that section, word for word; work on it alone:\n\n${s.heading}\n${s.body.trim()}`;
+            `(${words(s.body)} words). This is only that section, word for word; work on it alone.` +
+            `${askedNothingElse ? ` ${DEFAULT_REMARKS}` : ""}\n\n${s.heading}\n${s.body.trim()}`;
         }
         if (words(content) > WHOLE_FILE_WORDS && sections.length > 1) {
           return `STOP. Nothing was read, and you have NOT seen any of ${hit.name}. It is ${words(content)} words, too long to ` +
@@ -279,7 +308,7 @@ module.exports.runtime = {
           title = String(title).trim().replace(TEXT, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
         }
         const name = `${slug(title)}.md`;
-        const existing = locate(name);
+        const existing = locate(name, false);
         if (existing) return `${existing.stage}/${existing.name} already exists. Use action revise to change it, or pick another title.`;
         let fromReply = false;
         if (use_last_reply || !String(text || "").trim()) {
