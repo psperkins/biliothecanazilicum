@@ -232,7 +232,7 @@ const tally = (list) => LEVELS.map((l) => [l, list.filter((r) => !r.verdict && r
 // depend on the agent model making a second tool call. LM Studio's address and token come from
 // AnythingLLM's own settings (this skill runs inside AnythingLLM).
 const REMARK_TEMPERATURE = 0.4;
-async function reviewText(text, model, promptFile) {
+async function reviewText(text, model, promptFile, styleFile) {
   const baseUrl = (process.env.LMSTUDIO_BASE_PATH || "http://localhost:1234/v1").replace(/\/+$/, "");
   const headers = { "Content-Type": "application/json" };
   if (process.env.LMSTUDIO_AUTH_TOKEN) headers.Authorization = `Bearer ${process.env.LMSTUDIO_AUTH_TOKEN}`;
@@ -243,7 +243,12 @@ async function reviewText(text, model, promptFile) {
       method: "POST", headers, signal: ctl.signal,
       body: JSON.stringify({
         model, temperature: REMARK_TEMPERATURE, stream: false,
-        messages: [{ role: "system", content: fs.readFileSync(promptFile, "utf8") }, { role: "user", content: text }],
+        messages: [{ role: "system", content: fs.readFileSync(promptFile, "utf8") +
+          // The author's house style, kept in the vault so it can be edited in Obsidian.
+          (styleFile && fs.existsSync(styleFile)
+            ? "\n\nHOUSE STYLE: the author's own rules. Where the text follows them it is correct; never remark on it. " +
+              "Remark where the text breaks them.\n\n" + fs.readFileSync(styleFile, "utf8")
+            : "") }, { role: "user", content: text }],
       }),
     });
     if (!res.ok) throw new Error(`LM Studio answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
@@ -544,7 +549,7 @@ module.exports.runtime = {
         if (!model) return "Nothing was changed: I could not tell which LM Studio model to use for the review.";
         say(`reviewing ${sec ? `section ${sec} of ` : ""}${hit.name} with ${model}`);
         let raw;
-        try { raw = await reviewText(reviewed, model, path.join(base, "prompts", "editor-remarks-prompt.txt")); }
+        try { raw = await reviewText(reviewed, model, path.join(base, "prompts", "editor-remarks-prompt.txt"), path.join(source, "House Style.md")); }
         catch (e) { return `Nothing was changed: the review could not run (${e.message}). Tell the user this exactly.`; }
         const list = parseRemarks(raw).filter((r) => r.quote || r.verdict);
         if (!list.length) return `Nothing was changed: the review came back with no remarks or verdict in the expected form. Tell the user this exactly.`;
