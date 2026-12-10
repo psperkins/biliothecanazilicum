@@ -116,10 +116,12 @@ function splitFileSection(file) {
 
 // What /read does with a section when the user asks for nothing else.
 const DEFAULT_REMARKS =
-  "The user asked for nothing else, so give inline editorial remarks: reproduce this section word for word, " +
-  "with your remarks inserted inline in square brackets right after the sentences they concern, e.g. " +
-  "[Editor: …]. Keep the section heading as the first line. Do not add a greeting, introduction, summary or " +
-  "sign-off before or after the section, so the reply can be saved straight back with /revise.";
+  "The user asked for nothing else, so give editorial remarks: reproduce this section word for word, keeping " +
+  "every paragraph whole and unchanged. After a paragraph that needs remarks, leave a blank line and add one " +
+  "callout block per remark, each followed by a blank line, in exactly this form:\n\n> [!editor]\n> " +
+  "\"quoted words\": the remark.\n\nNever put a remark inside a paragraph. Keep the section heading as the first " +
+  "line. Do not add a greeting, introduction, summary or sign-off before or after the section, so the reply can " +
+  "be saved straight back with /revise.";
 
 const outline = (sections) => sections.map((s, i) => `${i + 1}. ${s.heading.replace(/^#+\s*/, "")} (${words(s.body)} words)`).join("\n");
 
