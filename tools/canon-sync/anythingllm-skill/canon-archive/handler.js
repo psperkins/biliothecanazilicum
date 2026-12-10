@@ -376,7 +376,12 @@ module.exports.runtime = {
           // Librarian's greeting before the section and stops the heading being doubled.
           const bare = (l) => l.replace(/^#+\s*|\*+/g, "").trim().toLowerCase();
           const lines = body.split("\n");
-          const at = lines.findIndex((l) => bare(l) === bare(s.heading));
+          // Also accept the heading when the model has altered it (a remark added, words changed): same
+          // heading level and same leading numeral ("### III. …") still counts as the section heading.
+          const level = (s.heading.match(/^#+/) || [""])[0];
+          const numeral = (l) => (bare(l).match(/^([ivxlc]+|\d+)[.:)\s]/) || [])[1];
+          const at = lines.findIndex((l) => bare(l) === bare(s.heading) ||
+            (level && (l.match(/^#+/) || [""])[0] === level && numeral(l) && numeral(l) === numeral(s.heading)));
           if (at >= 0) body = lines.slice(at + 1).join("\n").trim();
           // A short sign-off after a final rule (*** or ---) is chat, not part of the section.
           const tail = body.split("\n");
