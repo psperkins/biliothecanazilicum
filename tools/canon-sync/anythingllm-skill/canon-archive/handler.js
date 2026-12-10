@@ -196,7 +196,7 @@ function placeRemarks(body, remarks) {
 // Ask the loaded LM Studio model for editor remarks on one section, directly, so the review does not
 // depend on the agent model making a second tool call. LM Studio's address and token come from
 // AnythingLLM's own settings (this skill runs inside AnythingLLM).
-const REMARK_TEMPERATURE = 0.3;
+const REMARK_TEMPERATURE = 0.4;
 async function reviewText(text, model, promptFile) {
   const baseUrl = (process.env.LMSTUDIO_BASE_PATH || "http://localhost:1234/v1").replace(/\/+$/, "");
   const headers = { "Content-Type": "application/json" };
