@@ -4,7 +4,7 @@
   "name": "Canon archive",
   "schema": "skill-1.0.0",
   "version": "1.0.0",
-  "description": "Manage the writing archive: start a new draft as a Markdown (.md) file, revise a draft, open a file in Obsidian to edit it, promote a file from drafts to pending, publish a file from pending into canon (it is then synced into this workspace), retract a published manuscript from the workspace, list the files at each stage, read one (or one section of a long one), or recall a published canon entry by title. Every action is recorded in the ledger. Use this whenever the user says draft, revise, edit, promote, publish, audit, or asks what is in drafts, pending or canon.",
+  "description": "Manage the writing archive: start a new draft as a Markdown (.md) file, revise a draft, open a file in Obsidian to edit it, promote a file from drafts to pending, publish a file from pending into canon (it is then synced into this workspace), retract a published manuscript from the workspace, list the files at each stage, read one (or one section of a long one), add editor remarks to it, or recall a published canon entry by title. Every action is recorded in the ledger. Use this whenever the user says draft, revise, edit, promote, publish, audit, or asks what is in drafts, pending or canon.",
   "author": "drupalmtd",
   "license": "MIT",
   "setup_args": {
@@ -90,6 +90,10 @@
     {
       "prompt": "the-art-of-transmission.md [4]",
       "call": "{\"action\": \"read\", \"file\": \"the-art-of-transmission.md\", \"section\": \"4\"}"
+    },
+    {
+      "prompt": "(after read returned section 4 and said to annotate)",
+      "call": "{\"action\": \"annotate\", \"file\": \"the-art-of-transmission.md\", \"section\": \"4\", \"remarks\": \"\\\"exact words from the text\\\" => what to change and why\\n\\\"other exact words\\\" => another remark\"}"
     }
   ],
   "entrypoint": {
@@ -106,9 +110,10 @@
           "retract",
           "list",
           "read",
+          "annotate",
           "recall"
         ],
-        "description": "draft = create a new draft file; revise = replace the text of an existing draft or pending file (with section: only that section); edit = open a file in Obsidian for the user to edit (changes nothing); promote = move a file from drafts to pending (only); publish = move a file from pending into canon, making it authoritative, then sync it (only when the user says publish); retract = take a published manuscript out of the workspace (only when the user says retract); list = show files at every stage; read = return a file's text from drafts, pending or canon (with section: only that section); recall = return the full text of a published canon entry (song, annotation, fragment, album, collection, heading, section, manuscript) by its title or document name, or list every title of a type when given just the type. Call promote or publish once per user request."
+        "description": "draft = create a new draft file; revise = replace the text of an existing draft or pending file (with section: only that section); edit = open a file in Obsidian for the user to edit (changes nothing); promote = move a file from drafts to pending (only); publish = move a file from pending into canon, making it authoritative, then sync it (only when the user says publish); retract = take a published manuscript out of the workspace (only when the user says retract); list = show files at every stage; read = return a file's text from drafts, pending or canon (with section: only that section); annotate = add editor remarks to a file or one section (use when read tells you to; pass remarks, never the text); recall = return the full text of a published canon entry (song, annotation, fragment, album, collection, heading, section, manuscript) by its title or document name, or list every title of a type when given just the type. Call promote or publish once per user request."
       },
       "title": {
         "type": "string",
@@ -129,6 +134,10 @@
       "section": {
         "type": "string",
         "description": "read/revise only: one section of a long file. The user usually writes it in square brackets after the file name, e.g. \"the-art-of-transmission.md [1]\": pass \"1\" here (also \"IV\", or heading words like \"Bhavai\"). If unsure, pass the file name with the brackets and the tool will sort it out. read returns only that section; revise replaces only that section. Files over about 4,500 words can only be read one section at a time."
+      },
+      "remarks": {
+        "type": "string",
+        "description": "annotate only: the editor remarks, one per line, each starting with the exact words it concerns in double quotes, then => and the remark, e.g. \"exact words from the text\" => what to change and why. The tool places each remark after its paragraph and saves the file."
       }
     }
   },

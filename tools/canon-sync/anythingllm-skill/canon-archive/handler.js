@@ -123,10 +123,87 @@ const DEFAULT_REMARKS =
   "line. Do not add a greeting, introduction, summary or sign-off before or after the section, so the reply can " +
   "be saved straight back with /revise.";
 
+// --- Editor remarks: "> [!editor]" callouts placed after the paragraph they concern. ---
+const REMARK_BLOCK = /\n\n> \[!editor\][^\n]*(?:\n>[^\n]*)*/g;
+const stripRemarks = (body) => body.replace(REMARK_BLOCK, "");
+const norm = (t) => String(t).toLowerCase().replace(/[‘’`]/g, "'").replace(/[“”]/g, '"')
+  .replace(/[*_]/g, "").replace(/\s+/g, " ").trim();
+
+// Remarks as the model sends them: a JSON list ({quote, remark} or strings), callout blocks, or one per
+// line as "quoted words" => remark (also ":" or a dash after the quote). Returns [{quote, remark}].
+function parseRemarks(raw) {
+  const text = String(raw || "").trim();
+  if (!text) return [];
+  try {
+    const j = JSON.parse(text);
+    if (Array.isArray(j)) return j.map((r) => typeof r === "string" ? parseRemarks(r)[0] : { quote: String(r.quote || r.words || ""), remark: String(r.remark || r.note || r.text || "") })
+      .filter((r) => r && r.remark);
+  } catch {}
+  const out = [];
+  // Callout blocks: each "> [!editor]" starts a remark; its "> " lines are the remark.
+  const lines = text.includes("[!editor]")
+    ? text.split(/^>\s*\[!editor\][^\n]*$/m).slice(1).map((b) => b.split("\n").filter((l) => /^>/.test(l)).map((l) => l.replace(/^>\s?/, "")).join(" ").trim())
+    : text.split("\n");
+  for (let line of lines) {
+    line = line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim();
+    if (!line) continue;
+    const m = line.match(/^["“]([^"”]{2,300})["”]\s*(?:=>|->|→|:|—|–|-)?\s*(.*)$/);
+    if (m) out.push({ quote: m[1], remark: m[2].trim() || line });
+    else if (out.length && !text.includes("[!editor]")) out[out.length - 1].remark += " " + line;
+    else out.push({ quote: "", remark: line });
+  }
+  return out.filter((r) => r.remark);
+}
+
+// Insert remarks into a section body (or a whole short file) after the paragraph each one quotes.
+// The body's own text is never changed, so deleting the callouts gives back the original exactly.
+function placeRemarks(body, remarks) {
+  const clean = stripRemarks(body);
+  const blocks = [];
+  const re = /[^\n]+(?:\n(?!\s*\n)[^\n]+)*/g;
+  let m;
+  while ((m = re.exec(clean))) {
+    if (!/^\s*#/.test(m[0])) blocks.push({ end: m.index + m[0].length, text: norm(m[0]), notes: [] });
+  }
+  if (!blocks.length) return { body: clean, placed: 0, unplaced: remarks.length };
+  let unplaced = 0;
+  for (const r of remarks) {
+    const q = norm(r.quote);
+    let target = q ? blocks.find((b) => b.text.includes(q)) : null;
+    if (!target && q) {
+      // Near miss (a word changed or dropped): the paragraph sharing most of the quote's words.
+      const qw = q.split(" ").filter((w) => w.length > 2);
+      let best = 0;
+      for (const b of blocks) {
+        const score = qw.filter((w) => b.text.includes(w)).length / (qw.length || 1);
+        if (score > best) { best = score; target = b; }
+      }
+      if (best < 0.6) target = null;
+    }
+    if (!target) { unplaced++; target = blocks[blocks.length - 1]; }
+    let remark = r.remark.replace(/\s*\n\s*/g, " ").trim();
+    if (r.quote && !norm(remark).startsWith(`"${q}`)) remark = `"${r.quote}": ${remark}`;
+    target.notes.push(remark);
+  }
+  let out = clean;
+  for (const b of [...blocks].reverse()) {
+    if (!b.notes.length) continue;
+    out = out.slice(0, b.end) + b.notes.map((n) => `\n\n> [!editor]\n> ${n}`).join("") + out.slice(b.end);
+  }
+  return { body: out, placed: remarks.length - unplaced, unplaced };
+}
+
+const annotateInstructions = (file, section) =>
+  "The user asked for nothing else, so review this for editorial remarks. Do NOT write the text out. Instead call " +
+  `the Canon archive tool again right now with action "annotate", file "${file}"${section ? `, section "${section}"` : ""}, ` +
+  "and remarks: one remark per line, each starting with the exact words it concerns in double quotes, copied from the " +
+  'text, then => and the remark, e.g.\n"exact words from the text" => what to change and why\n' +
+  "The tool places each remark after its paragraph and saves the file. After it answers, reply with its answer only."
+
 const outline = (sections) => sections.map((s, i) => `${i + 1}. ${s.heading.replace(/^#+\s*/, "")} (${words(s.body)} words)`).join("\n");
 
 module.exports.runtime = {
-  handler: async function ({ action, title, text, file, use_last_reply, section }) {
+  handler: async function ({ action, title, text, file, use_last_reply, section, remarks }) {
     const base = this.runtimeArgs?.CANON_SYNC_DIR || "/Users/patrickperkins/sites/drupalmtd/tools/canon-sync";
     const python = this.runtimeArgs?.PYTHON || "/opt/homebrew/bin/python3";
     const source = path.join(base, "source");
@@ -188,6 +265,8 @@ module.exports.runtime = {
             let reply = "";
             try { reply = JSON.parse(row.response || "{}").text || ""; } catch { continue; }
             reply = reply.replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/^[\s\S]*<\/think>/i, "").trim();
+            // The confirmation after annotate is a status message, not text to save.
+            if (/editor remarks? to /i.test(reply) && /ledger\/backups|Obsidian/i.test(reply)) continue;
             if (reply) return resolve(reply);
           }
           resolve(null);
@@ -248,7 +327,7 @@ module.exports.runtime = {
     // For read and revise, find the section wherever it ended up: the section field, the file name,
     // or the user's own message (the preset text plus what they typed, e.g. "… section I and …").
     let askedNothingElse = false;
-    if ((action === "read" || action === "revise") && file) {
+    if ((action === "read" || action === "revise" || action === "annotate") && file) {
       const fromFile = splitFileSection(file);
       if (fromFile.section && !locate(file) && locate(fromFile.file)) { file = fromFile.file; section = section || fromFile.section; }
       const users = (this.super?._chats || []).filter((c) => c.from === "USER");
@@ -294,14 +373,14 @@ module.exports.runtime = {
           say(`read section ${found.index + 1} of ${hit.stage}/${hit.name}`);
           return `${hit.stage}/${hit.name}, section ${found.index + 1} of ${sections.length} ` +
             `(${words(s.body)} words). This is only that section, word for word; work on it alone.` +
-            `${askedNothingElse ? ` ${DEFAULT_REMARKS}` : ""}\n\n${s.heading}\n${s.body.trim()}`;
+            `${askedNothingElse ? ` ${annotateInstructions(hit.name, String(found.index + 1))}` : ""}\n\n${s.heading}\n${stripRemarks(s.body).trim()}`;
         }
         if (words(content) > WHOLE_FILE_WORDS && sections.length > 1) {
           return `STOP. Nothing was read, and you have NOT seen any of ${hit.name}. It is ${words(content)} words, too long to ` +
             `work on whole. Do not write, quote, summarise or editorialise any of it. Reply only with this list of its sections ` +
             `and ask the user which one to read, e.g. "/read ${hit.name} section 1 …":\n${outline(sections)}`;
         }
-        return `${hit.stage}/${hit.name}:${askedNothingElse ? ` ${DEFAULT_REMARKS.replace(/this section/g, "this file").replace("Keep the section heading as the first line. ", "")}` : ""}\n\n${content}`;
+        return `${hit.stage}/${hit.name}:${askedNothingElse ? ` ${annotateInstructions(hit.name, null)}` : ""}\n\n${stripRemarks(content)}`;
       }
 
       if (action === "recall") return await recall(file || title);
@@ -333,6 +412,62 @@ module.exports.runtime = {
           `and recorded it in the ledger. It begins: "${preview(body)}". The user can open it with /edit ${name}. Tell the user this exactly.`;
       }
 
+      // The section last read from a file, from the ledger: where a following revise or annotate goes.
+      const lastReadSection = (hit) => {
+        const log = path.join(source, "ledger", "ingest.log");
+        const mine = fs.existsSync(log)
+          ? fs.readFileSync(log, "utf8").split("\n").filter((l) => l.includes(` ${hit.stage}/${hit.name}`))
+          : [];
+        const m = (mine[mine.length - 1] || "").match(/\s(?:read|annotated)\s+\S.*?\ssection (\d+) /);
+        return m ? m[1] : null;
+      };
+      const backupOf = (hit, old) => {
+        const dir = path.join(source, "ledger", "backups");
+        fs.mkdirSync(dir, { recursive: true });
+        const name = `${hit.name.replace(TEXT, "")}.${new Date().toISOString().replace(/[:.]/g, "-")}${path.extname(hit.name)}`;
+        fs.writeFileSync(path.join(dir, name), old);
+        return ` A copy of the previous version is in ledger/backups/${name}.`;
+      };
+      // Put editor remarks into a file (one section, or the whole of a short file) and save it.
+      const annotate = (hit, wanted, list, how) => {
+        if (hit.stage === "canon") return `${hit.name} is in canon waiting to sync. Promote it or edit it by hand.`;
+        if (!list.length) return "Nothing was changed: no remarks were given. Send them one per line as \"exact words\" => remark.";
+        const old = fs.readFileSync(hit.full, "utf8");
+        const parts = splitSections(old);
+        let auto = false;
+        if (!wanted && parts.sections.length > 1) { wanted = lastReadSection(hit); auto = !!wanted; }
+        let where, result;
+        if (wanted && parts.sections.length) {
+          const found = findSection(parts.sections, wanted);
+          if (found.error) return `Nothing was changed: ${found.error} for '${wanted}' in ${hit.name}. Its sections are:\n${outline(parts.sections)}`;
+          const s = parts.sections[found.index];
+          result = placeRemarks(s.body, list);
+          parts.sections[found.index] = { heading: s.heading, body: result.body };
+          where = `section ${found.index + 1} "${s.heading.replace(/^#+\s*/, "")}"`;
+          var updated = joinSections(parts);
+        } else {
+          if (parts.sections.length > 1 && words(old) > WHOLE_FILE_WORDS) return `Nothing was changed: say which section of ${hit.name} the remarks are for. Its sections are:\n${outline(parts.sections)}`;
+          result = placeRemarks(old, list);
+          where = "the whole file";
+          var updated = result.body.endsWith("\n") ? result.body : result.body + "\n";
+        }
+        const backupNote = backupOf(hit, old);
+        fs.writeFileSync(hit.full, updated);
+        ledger("annotated", `${hit.stage}/${hit.name}`, `${where === "the whole file" ? "" : where + " "}(${list.length} remarks${how ? ", " + how : ""})`);
+        say(`added ${list.length} editor remarks to ${hit.stage}/${hit.name}`);
+        return `Added ${list.length} editor remark${list.length === 1 ? "" : "s"} to ${where} of ${hit.stage}/${hit.name}` +
+          `${auto ? " (the section last read)" : ""}, each after the paragraph it concerns` +
+          `${result.unplaced ? `; ${result.unplaced} could not be matched to a paragraph and went after the last one` : ""}. ` +
+          `Earlier editor remarks there were replaced; the text itself is unchanged and the file is saved, so it shows in Obsidian now.` +
+          `${backupNote} Tell the user this exactly, and nothing else.`;
+      };
+
+      if (action === "annotate") {
+        const hit = locate(file);
+        if (!hit) return notFound(file);
+        return annotate(hit, section, parseRemarks(remarks || text), "");
+      }
+
       if (action === "revise") {
         const hit = locate(file);
         if (!hit) return notFound(file);
@@ -343,18 +478,14 @@ module.exports.runtime = {
           fromReply = true;
           if (!text) return "Nothing was changed: I could not find an earlier reply in this chat to use. Paste the new text after /revise instead.";
         }
+        // A reply holding editor callouts is remarks on the text, wherever the model put them: place
+        // each after its paragraph in the file's own text rather than saving the model's copy.
+        if (/^>\s*\[!editor\]/m.test(String(text))) return annotate(hit, section, parseRemarks(text), fromReply ? "from previous reply" : "");
         const old = fs.readFileSync(hit.full, "utf8");
         // No section given, but the last thing done to this file was reading one section: the reply
         // being saved is that section's, so revise that section rather than replace the whole file.
         let autoSection = false;
-        if (!section) {
-          const log = path.join(source, "ledger", "ingest.log");
-          const mine = fs.existsSync(log)
-            ? fs.readFileSync(log, "utf8").split("\n").filter((l) => l.includes(` ${hit.stage}/${hit.name}`))
-            : [];
-          const m = (mine[mine.length - 1] || "").match(/\sread\s+\S.*?\ssection (\d+) /);
-          if (m) { section = m[1]; autoSection = true; }
-        }
+        if (!section) { section = lastReadSection(hit); autoSection = !!section; }
         // Keep a copy of the file before every revise, so a bad save can be undone.
         let backupNote = "";
         const saveBackup = () => {
