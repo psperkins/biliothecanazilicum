@@ -231,6 +231,8 @@ module.exports.runtime = {
               `Its sections are:\n${outline(sections)}`;
           }
           const s = sections[found.index];
+          // Recorded so a following /revise without a section goes to this section, not the whole file.
+          ledger("read", `${hit.stage}/${hit.name}`, `section ${found.index + 1} "${s.heading.replace(/^#+\s*/, "")}"`);
           say(`read section ${found.index + 1} of ${hit.stage}/${hit.name}`);
           return `${hit.stage}/${hit.name}, section ${found.index + 1} of ${sections.length} ` +
             `(${words(s.body)} words). This is only that section, word for word; work on it alone:\n\n${s.heading}\n${s.body.trim()}`;
@@ -282,6 +284,27 @@ module.exports.runtime = {
           if (!text) return "Nothing was changed: I could not find an earlier reply in this chat to use. Paste the new text after /revise instead.";
         }
         const old = fs.readFileSync(hit.full, "utf8");
+        // No section given, but the last thing done to this file was reading one section: the reply
+        // being saved is that section's, so revise that section rather than replace the whole file.
+        let autoSection = false;
+        if (!section) {
+          const log = path.join(source, "ledger", "ingest.log");
+          const mine = fs.existsSync(log)
+            ? fs.readFileSync(log, "utf8").split("\n").filter((l) => l.includes(` ${hit.stage}/${hit.name}`))
+            : [];
+          const m = (mine[mine.length - 1] || "").match(/\sread\s+\S.*?\ssection (\d+) /);
+          if (m) { section = m[1]; autoSection = true; }
+        }
+        // Keep a copy of the file before every revise, so a bad save can be undone.
+        let backupNote = "";
+        const saveBackup = () => {
+          const dir = path.join(source, "ledger", "backups");
+          fs.mkdirSync(dir, { recursive: true });
+          const when = new Date().toISOString().replace(/[:.]/g, "-");
+          const name = `${hit.name.replace(TEXT, "")}.${when}${path.extname(hit.name)}`;
+          fs.writeFileSync(path.join(dir, name), old);
+          backupNote = ` A copy of the previous version is in ledger/backups/${name}.`;
+        };
         if (section) {
           // Replace one section's text and leave the rest of the file exactly as it was.
           const parts = splitSections(old);
@@ -294,28 +317,48 @@ module.exports.runtime = {
           }
           const s = sections[found.index];
           let body = String(text).trim();
-          // Drop the heading if the reply repeats it, so it is not doubled.
-          const first = body.split("\n")[0].replace(/^#+\s*|\*+/g, "").trim().toLowerCase();
-          if (first && first === s.heading.replace(/^#+\s*|\*+/g, "").trim().toLowerCase()) body = body.split("\n").slice(1).join("\n").trim();
+          // If the reply contains the section's heading, keep only what follows it: that drops the
+          // Librarian's greeting before the section and stops the heading being doubled.
+          const bare = (l) => l.replace(/^#+\s*|\*+/g, "").trim().toLowerCase();
+          const lines = body.split("\n");
+          const at = lines.findIndex((l) => bare(l) === bare(s.heading));
+          if (at >= 0) body = lines.slice(at + 1).join("\n").trim();
+          // A short sign-off after a final rule (*** or ---) is chat, not part of the section.
+          const tail = body.split("\n");
+          const rule = tail.map((l) => /^\s*([*_-])(\s*\1){2,}\s*$/.test(l)).lastIndexOf(true);
+          if (rule > 0 && words(tail.slice(rule + 1).join(" ")) <= 80) body = tail.slice(0, rule).join("\n").trim();
           if (!body) return "Nothing was changed: the new section text is empty.";
           // A blank line after the heading and before the next one (the last section ends with a newline).
           sections[found.index] = { heading: s.heading, body: `\n${body}\n` };
+          saveBackup();
           fs.writeFileSync(hit.full, joinSections(parts));
           const label = s.heading.replace(/^#+\s*/, "");
           ledger("revised", `${hit.stage}/${hit.name}`, `section ${found.index + 1} "${label}"${fromReply ? " (from previous reply)" : ""}`);
           say(`revised section ${found.index + 1} of ${hit.stage}/${hit.name}`);
           return `Revised section ${found.index + 1} ("${label}") of ${hit.stage}/${hit.name} (${body.length} characters` +
-            `${fromReply ? ", taken from your previous reply" : ""}); the other ${sections.length - 1} sections are unchanged. ` +
-            `It now begins: "${preview(body)}". Tell the user this exactly.`;
+            `${fromReply ? ", taken from your previous reply" : ""}${autoSection ? "; this was the section last read" : ""}); ` +
+            `the other ${sections.length - 1} sections are unchanged. It now begins: "${preview(body)}".${backupNote} Tell the user this exactly.`;
+        }
+        // Whole-file revise: refuse if it would throw away most of a sectioned file, which is what
+        // happens when one section's reply is saved without naming the section.
+        const oldSections = splitSections(old).sections;
+        if (oldSections.length > 1) {
+          const kept = oldSections.filter((x) => String(text).includes(x.heading.replace(/^#+\s*/, ""))).length;
+          if (kept < oldSections.length / 2 && words(text) < words(old) * 0.6) {
+            return `Nothing was changed: the new text has ${words(text)} words and ${kept} of the ${oldSections.length} section ` +
+              `headings of ${hit.name} (${words(old)} words), so saving it would delete most of the file. If it is one ` +
+              `section's revision, revise with that section, e.g. "/revise ${hit.name} section 2". Its sections are:\n${outline(oldSections)}`;
+          }
         }
         // Keep the file's title line (Markdown '# Heading' or 'Title: …') unless the new text brings its own.
         const header = old.match(/^(Title:.*|# .*)\n/i);
         const body = String(text).trim();
+        saveBackup();
         fs.writeFileSync(hit.full, (/^(title:|# )/i.test(body) || !header ? "" : header[0] + "\n") + body + "\n");
         ledger("revised", `${hit.stage}/${hit.name}`, fromReply ? "(from previous reply)" : "");
         say(`revised ${hit.stage}/${hit.name}`);
         return `Revised ${hit.stage}/${hit.name} (${body.length} characters${fromReply ? ", taken from your previous reply" : ""}) ` +
-          `and recorded it in the ledger. It now begins: "${preview(body)}". Tell the user this exactly.`;
+          `and recorded it in the ledger. It now begins: "${preview(body)}".${backupNote} Tell the user this exactly.`;
       }
 
       if (action === "promote" || action === "publish") {
