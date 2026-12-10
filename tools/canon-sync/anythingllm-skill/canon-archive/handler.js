@@ -32,8 +32,76 @@ function stamp() {
   return new Date().toISOString().replace(/\.\d{3}Z$/, "+00:00");
 }
 
+// Long files are read one section at a time: a whole 7,000-word essay plus a marked-up reply
+// overflows a local model's 32K context, and the model then invents what it cannot see.
+const WHOLE_FILE_WORDS = 4500;
+const words = (s) => (String(s).match(/\S+/g) || []).length;
+
+function romanToInt(s) {
+  const v = { i: 1, v: 5, x: 10, l: 50, c: 100 };
+  const t = String(s).toLowerCase();
+  if (!/^[ivxlc]+$/.test(t)) return null;
+  let n = 0;
+  for (let i = 0; i < t.length; i++) n += v[t[i]] < (v[t[i + 1]] || 0) ? -v[t[i]] : v[t[i]];
+  return n;
+}
+
+// Split Markdown into sections at its main heading level: the shallowest level used at least twice
+// (an essay's "### I. …" headings, not a lone "## subtitle"). Returns the text before the first
+// section and the sections, each with its heading line and body.
+function splitSections(text) {
+  const lines = String(text).split("\n");
+  const levels = {};
+  lines.forEach((l) => { const m = l.match(/^(#{1,6})\s+\S/); if (m) levels[m[1].length] = (levels[m[1].length] || 0) + 1; });
+  const level = Object.keys(levels).map(Number).sort((a, b) => a - b).find((n) => levels[n] >= 2);
+  if (!level) return { head: text, sections: [] };
+  const at = new RegExp(`^#{${level}}\\s+\\S`);
+  const sections = [];
+  let head = [];
+  let cur = null;
+  for (const l of lines) {
+    if (at.test(l)) {
+      if (cur) sections.push(cur);
+      cur = { heading: l, body: [] };
+    } else if (cur) cur.body.push(l);
+    else head.push(l);
+  }
+  if (cur) sections.push(cur);
+  return {
+    head: head.join("\n"), hasHead: head.length > 0,
+    sections: sections.map((s) => ({ heading: s.heading, body: s.body.join("\n") })),
+  };
+}
+
+// The inverse of splitSections: unchanged sections come back byte for byte.
+function joinSections({ head, hasHead, sections }) {
+  return [...(hasHead ? [head] : []), ...sections.flatMap((s) => [s.heading, s.body])].join("\n");
+}
+
+// Find a section by numeral ("IV"), number ("4") or words from its heading ("Bhavai").
+function findSection(sections, wanted) {
+  const q = String(wanted || "").trim().replace(/^(section|part|chapter)\s+/i, "").replace(/[.:]$/, "");
+  if (!q) return { error: "no section given" };
+  const label = (s) => s.heading.replace(/^#+\s*/, "");
+  const num = /^\d+$/.test(q) ? Number(q) : romanToInt(q);
+  if (num) {
+    const byNumeral = sections.findIndex((s) => {
+      const lead = label(s).match(/^([IVXLC]+|\d+)[.):\s]/i);
+      return lead && (romanToInt(lead[1]) || Number(lead[1])) === num;
+    });
+    if (byNumeral >= 0) return { index: byNumeral };
+    if (num >= 1 && num <= sections.length) return { index: num - 1 };
+  }
+  const want = slug(q).split("-").filter(Boolean);
+  const hits = sections.map((s, i) => [i, `-${slug(label(s))}-`]).filter(([, h]) => want.every((w) => h.includes(`-${w}-`)));
+  if (hits.length === 1) return { index: hits[0][0] };
+  return { error: hits.length ? "several sections match" : "no section matches", candidates: hits.map(([i]) => i) };
+}
+
+const outline = (sections) => sections.map((s, i) => `${i + 1}. ${s.heading.replace(/^#+\s*/, "")} (${words(s.body)} words)`).join("\n");
+
 module.exports.runtime = {
-  handler: async function ({ action, title, text, file, use_last_reply }) {
+  handler: async function ({ action, title, text, file, use_last_reply, section }) {
     const base = this.runtimeArgs?.CANON_SYNC_DIR || "/Users/patrickperkins/sites/drupalmtd/tools/canon-sync";
     const python = this.runtimeArgs?.PYTHON || "/opt/homebrew/bin/python3";
     const source = path.join(base, "source");
@@ -153,7 +221,25 @@ module.exports.runtime = {
       if (action === "read") {
         const hit = locate(file);
         if (!hit) return notFound(file);
-        return `${hit.stage}/${hit.name}:\n\n${fs.readFileSync(hit.full, "utf8")}`;
+        const content = fs.readFileSync(hit.full, "utf8");
+        const { sections } = splitSections(content);
+        if (section) {
+          if (!sections.length) return `${hit.name} has no section headings, so it can only be read whole (leave out the section).`;
+          const found = findSection(sections, section);
+          if (found.error) {
+            return `Nothing was read: ${found.error} for '${section}' in ${hit.name}. Ask the user which section they mean. ` +
+              `Its sections are:\n${outline(sections)}`;
+          }
+          const s = sections[found.index];
+          say(`read section ${found.index + 1} of ${hit.stage}/${hit.name}`);
+          return `${hit.stage}/${hit.name}, section ${found.index + 1} of ${sections.length} ` +
+            `(${words(s.body)} words). This is only that section, word for word; work on it alone:\n\n${s.heading}\n${s.body.trim()}`;
+        }
+        if (words(content) > WHOLE_FILE_WORDS && sections.length > 1) {
+          return `Nothing was read: ${hit.name} is ${words(content)} words, too long to work on whole without losing text. ` +
+            `Tell the user to read it one section at a time, e.g. "/read ${hit.name} section 1 …". Its sections are:\n${outline(sections)}`;
+        }
+        return `${hit.stage}/${hit.name}:\n\n${content}`;
       }
 
       if (action === "recall") return await recall(file || title);
@@ -196,6 +282,32 @@ module.exports.runtime = {
           if (!text) return "Nothing was changed: I could not find an earlier reply in this chat to use. Paste the new text after /revise instead.";
         }
         const old = fs.readFileSync(hit.full, "utf8");
+        if (section) {
+          // Replace one section's text and leave the rest of the file exactly as it was.
+          const parts = splitSections(old);
+          const { sections } = parts;
+          if (!sections.length) return `Nothing was changed: ${hit.name} has no section headings. Revise the whole file instead.`;
+          const found = findSection(sections, section);
+          if (found.error) {
+            return `Nothing was changed: ${found.error} for '${section}' in ${hit.name}. Ask the user which section they mean. ` +
+              `Its sections are:\n${outline(sections)}`;
+          }
+          const s = sections[found.index];
+          let body = String(text).trim();
+          // Drop the heading if the reply repeats it, so it is not doubled.
+          const first = body.split("\n")[0].replace(/^#+\s*|\*+/g, "").trim().toLowerCase();
+          if (first && first === s.heading.replace(/^#+\s*|\*+/g, "").trim().toLowerCase()) body = body.split("\n").slice(1).join("\n").trim();
+          if (!body) return "Nothing was changed: the new section text is empty.";
+          // A blank line after the heading and before the next one (the last section ends with a newline).
+          sections[found.index] = { heading: s.heading, body: `\n${body}\n` };
+          fs.writeFileSync(hit.full, joinSections(parts));
+          const label = s.heading.replace(/^#+\s*/, "");
+          ledger("revised", `${hit.stage}/${hit.name}`, `section ${found.index + 1} "${label}"${fromReply ? " (from previous reply)" : ""}`);
+          say(`revised section ${found.index + 1} of ${hit.stage}/${hit.name}`);
+          return `Revised section ${found.index + 1} ("${label}") of ${hit.stage}/${hit.name} (${body.length} characters` +
+            `${fromReply ? ", taken from your previous reply" : ""}); the other ${sections.length - 1} sections are unchanged. ` +
+            `It now begins: "${preview(body)}". Tell the user this exactly.`;
+        }
         // Keep the file's title line (Markdown '# Heading' or 'Title: …') unless the new text brings its own.
         const header = old.match(/^(Title:.*|# .*)\n/i);
         const body = String(text).trim();

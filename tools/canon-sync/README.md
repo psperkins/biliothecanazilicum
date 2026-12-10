@@ -73,9 +73,9 @@ Then open **Settings → Agent Skills**, switch on **Canon archive**, and check 
 | Command | Prompt |
 | --- | --- |
 | `/draft` | `@agent Call the Canon archive tool with action draft now. If I paste text below, pass it word for word (its first line is the title). If I only give a title or refer to earlier text, pass just the title and set use_last_reply to true. Draft:` |
-| `/revise` | `@agent Call the Canon archive tool with action revise now. If I paste text below, pass it word for word; if I refer to earlier text, set use_last_reply to true. File:` |
+| `/revise` | `@agent Call the Canon archive tool with action revise now. If I name a section, pass it as section. If I paste text below, pass it word for word; if I refer to earlier text, set use_last_reply to true. File:` |
 | `/edit` | `@agent Use the Canon archive skill with action edit to open this file in Obsidian:` |
-| `/read` | `@agent Call the Canon archive tool with action read on this file, then do what I ask with its full text:` |
+| `/read` | `@agent Call the Canon archive tool with action read on this file (if I name a section, pass it as section), then do what I ask with the text it returns:` |
 | `/recall` | `@agent Call the Canon archive tool with action recall, passing this title or document name exactly as I wrote it (a type word alone lists that type's titles), then do what I ask with the full text:` |
 | `/promote` | `@agent Use the Canon archive skill with action promote (drafts to pending) on this file:` |
 | `/publish` | `@agent Use the Canon archive skill with action publish (pending into canon, then sync) on this file:` |
@@ -98,6 +98,7 @@ Then open **Settings → Agent Skills**, switch on **Canon archive**, and check 
 
 - To save something the Librarian just wrote, give only a title: `/draft to-bend-the-law.md and include the editorializing`. The skill reads the previous reply from AnythingLLM's chat history itself (`use_last_reply`), so the model never has to copy long text into the tool call, which is where local models fail. The draft includes the reply's opening and closing remarks; trim them in Obsidian. It skips archive commands and their replies, and stays in the current thread.
 - Text you paste after `/draft` is saved as given.
+- **Long files go one section at a time.** A whole 7,000-word essay plus a marked-up copy of it overflows the 32K context, and the model then invents text it cannot see. `read` refuses files over about 4,500 words and lists their sections instead. Name a section by numeral, number or heading words: `/read the-art-of-transmission.md section IV and provide inline editorial remarks`, then `/revise the-art-of-transmission.md section IV` with nothing after it saves the reply over that section only; the rest of the file is left byte for byte. Sections are the file's main headings (the shallowest heading level used more than once, e.g. `### I. …`).
 - To editorialize a file you wrote yourself (in Obsidian, or dropped into `drafts/`): `/read my-story.md editorialize it in place with inline remarks`, check the reply, then `/revise my-story.md` with nothing after it to save that reply over the file. `/revise` uses the latest reply that isn't a status message from `/draft`, `/revise`, `/edit`, `/promote`, `/publish`, `/retract` or `/audit`, so asking those in between is fine, but any other chat in between becomes the "previous reply".
 - Local models sometimes claim a tool ran when it didn't. A real call always names the file and its length ("Saved new draft drafts/x.md (8973 characters…)"); if the reply doesn't, nothing happened. Check with `/audit`.
 - `gc` stays manual: run `python3 canon_sync.py gc` after promoting things into canon.

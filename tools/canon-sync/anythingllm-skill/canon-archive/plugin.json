@@ -4,7 +4,7 @@
   "name": "Canon archive",
   "schema": "skill-1.0.0",
   "version": "1.0.0",
-  "description": "Manage the writing archive: start a new draft as a Markdown (.md) file, revise a draft, open a file in Obsidian to edit it, promote a file from drafts to pending, publish a file from pending into canon (it is then synced into this workspace), retract a published manuscript from the workspace, list the files at each stage, read one, or recall a published canon entry by title. Every action is recorded in the ledger. Use this whenever the user says draft, revise, edit, promote, publish, audit, or asks what is in drafts, pending or canon.",
+  "description": "Manage the writing archive: start a new draft as a Markdown (.md) file, revise a draft, open a file in Obsidian to edit it, promote a file from drafts to pending, publish a file from pending into canon (it is then synced into this workspace), retract a published manuscript from the workspace, list the files at each stage, read one (or one section of a long one), or recall a published canon entry by title. Every action is recorded in the ledger. Use this whenever the user says draft, revise, edit, promote, publish, audit, or asks what is in drafts, pending or canon.",
   "author": "drupalmtd",
   "license": "MIT",
   "setup_args": {
@@ -56,6 +56,10 @@
       "call": "{\"action\": \"revise\", \"file\": \"the-oculus-draconis.md\", \"text\": \"...\"}"
     },
     {
+      "prompt": "Save that over section IV of the art of transmission",
+      "call": "{\"action\": \"revise\", \"file\": \"the-art-of-transmission.md\", \"section\": \"IV\", \"use_last_reply\": true}"
+    },
+    {
       "prompt": "Open the oculus draconis draft so I can edit it",
       "call": "{\"action\": \"edit\", \"file\": \"the-oculus-draconis.md\"}"
     },
@@ -82,6 +86,10 @@
     {
       "prompt": "Show me the pronunciation guide draft",
       "call": "{\"action\": \"read\", \"file\": \"nazili_pronunciation_guide.md\"}"
+    },
+    {
+      "prompt": "Read the-art-of-transmission.md section IV and provide inline editorial remarks",
+      "call": "{\"action\": \"read\", \"file\": \"the-art-of-transmission.md\", \"section\": \"IV\"}"
     }
   ],
   "entrypoint": {
@@ -100,7 +108,7 @@
           "read",
           "recall"
         ],
-        "description": "draft = create a new draft file; revise = replace the text of an existing draft or pending file; edit = open a file in Obsidian for the user to edit (changes nothing); promote = move a file from drafts to pending (only); publish = move a file from pending into canon, making it authoritative, then sync it (only when the user says publish); retract = take a published manuscript out of the workspace (only when the user says retract); list = show files at every stage; read = return a file's text from drafts, pending or canon; recall = return the full text of a published canon entry (song, annotation, fragment, album, collection, heading, section, manuscript) by its title or document name, or list every title of a type when given just the type. Call promote or publish once per user request."
+        "description": "draft = create a new draft file; revise = replace the text of an existing draft or pending file (with section: only that section); edit = open a file in Obsidian for the user to edit (changes nothing); promote = move a file from drafts to pending (only); publish = move a file from pending into canon, making it authoritative, then sync it (only when the user says publish); retract = take a published manuscript out of the workspace (only when the user says retract); list = show files at every stage; read = return a file's text from drafts, pending or canon (with section: only that section); recall = return the full text of a published canon entry (song, annotation, fragment, album, collection, heading, section, manuscript) by its title or document name, or list every title of a type when given just the type. Call promote or publish once per user request."
       },
       "title": {
         "type": "string",
@@ -117,6 +125,10 @@
       "use_last_reply": {
         "type": "boolean",
         "description": "draft/revise: true to save your previous reply from this chat instead of passing text. Use it whenever the user asks to draft or save something written earlier in the conversation."
+      },
+      "section": {
+        "type": "string",
+        "description": "read/revise only: one section of a long file, named the way the user names it, e.g. \"IV\", \"4\" or words from its heading such as \"Bhavai\". Pass it whenever the user mentions a section, part or chapter. read then returns only that section; revise replaces only that section and leaves the rest of the file untouched. Files over about 4,500 words can only be read one section at a time."
       }
     }
   },
