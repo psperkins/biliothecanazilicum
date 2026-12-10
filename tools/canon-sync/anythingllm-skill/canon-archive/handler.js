@@ -123,40 +123,68 @@ const DEFAULT_REMARKS =
   "line. Do not add a greeting, introduction, summary or sign-off before or after the section, so the reply can " +
   "be saved straight back with /revise.";
 
-// --- Editor remarks: "> [!editor]" callouts placed after the paragraph they concern. ---
-const REMARK_BLOCK = /\n\n> \[!editor\][^\n]*(?:\n>[^\n]*)*/g;
+// --- Editor remarks: "> [!editor|fix]" callouts placed after the paragraph they concern. ---
+// Each remark has a severity (fix, consider, polish, praise); a review ends with one verdict
+// (ready, nearly ready, needs work), written as a last callout at the end of the section.
+const LEVELS = ["fix", "consider", "polish", "praise"];
+const VERDICTS = ["ready", "nearly ready", "needs work"];
+const REMARK_BLOCK = /\n\n> \[!editor(?:\|[^\]\n]*)?\][^\n]*(?:\n>[^\n]*)*/g;
 const stripRemarks = (body) => body.replace(REMARK_BLOCK, "");
 const norm = (t) => String(t).toLowerCase().replace(/[‘’`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[*_]/g, "").replace(/\s+/g, " ").trim();
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const VERDICT_LINE = /^\W*verdict\W*\s*(ready|nearly ready|needs work)\b[\s.:;,\-–—]*(.*)$/i;
+const TAG = /^\[?\s*(fix|consider|polish|praise)\s*\]?\s*[:\-–—]?\s*/i;
 
-// Remarks as the model sends them: a JSON list ({quote, remark} or strings), callout blocks, or one per
-// line as "quoted words" => remark (also ":" or a dash after the quote). Returns [{quote, remark}].
+// Remarks as the model sends them: a JSON list, callout blocks, or one per line as
+// [level] "quoted words" => remark, plus "VERDICT: ready|nearly ready|needs work — sentence".
+// Returns [{quote, remark, level}] with at most one {verdict: true, level, remark} item.
 function parseRemarks(raw) {
   const text = String(raw || "").trim();
   if (!text) return [];
   try {
     const j = JSON.parse(text);
-    if (Array.isArray(j)) return j.map((r) => typeof r === "string" ? parseRemarks(r)[0] : { quote: String(r.quote || r.words || ""), remark: String(r.remark || r.note || r.text || "") })
+    if (Array.isArray(j)) return j.map((r) => typeof r === "string" ? parseRemarks(r)[0]
+      : { quote: String(r.quote || r.words || ""), remark: String(r.remark || r.note || r.text || ""), level: LEVELS.includes(String(r.level || "").toLowerCase()) ? String(r.level).toLowerCase() : "consider" })
       .filter((r) => r && r.remark);
   } catch {}
   const out = [];
-  // Callout blocks: each "> [!editor]" starts a remark; its "> " lines are the remark.
-  const lines = text.includes("[!editor]")
-    ? text.split(/^>\s*\[!editor\][^\n]*$/m).slice(1).map((b) => b.split("\n").filter((l) => /^>/.test(l)).map((l) => l.replace(/^>\s?/, "")).join(" ").trim())
-    : text.split("\n");
-  for (let line of lines) {
+  let verdict = null;
+  const take = (line, levelHint) => {
     line = line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim();
-    if (!line) continue;
+    if (!line) return;
+    const v = line.match(VERDICT_LINE);
+    if (v) { verdict = { verdict: true, level: v[1].toLowerCase(), remark: v[2].trim() }; return; }
+    let level = levelHint;
+    const t = line.match(TAG);
+    if (t) { level = t[1].toLowerCase(); line = line.slice(t[0].length).trim(); }
     const m = line.match(/^["“]([^"”]{2,300})["”]\s*(?:=>|->|→|:|—|–|-)?\s*(.*)$/);
-    if (m) out.push({ quote: m[1], remark: m[2].trim() || line });
-    else if (out.length && !text.includes("[!editor]")) out[out.length - 1].remark += " " + line;
-    else out.push({ quote: "", remark: line });
-  }
-  return out.filter((r) => r.remark);
+    if (m) out.push({ quote: m[1], remark: m[2].trim() || line, level: level || "consider" });
+    else if (out.length && !levelHint) out[out.length - 1].remark += " " + line;
+    else out.push({ quote: "", remark: line, level: level || "consider" });
+  };
+  if (/\[!editor/.test(text)) {
+    // Callout blocks (a reply saved with /revise): the header gives the severity or marks the verdict.
+    for (const b of text.matchAll(/^>\s*\[!editor(?:\|([^\]\n]*))?\]([^\n]*)((?:\n>[^\n]*)*)/gm)) {
+      const meta = String(b[1] || "").toLowerCase().trim();
+      const body = b[3].split("\n").filter((l) => /^>/.test(l)).map((l) => l.replace(/^>\s?/, "")).join(" ").trim();
+      if (meta === "verdict") {
+        const v = `${b[2]} ${body}`.match(/(ready|nearly ready|needs work)/i);
+        const level = v ? v[1].toLowerCase() : "nearly ready";
+        verdict = { verdict: true, level, remark: body };
+      } else take(body, LEVELS.includes(meta) ? meta : "consider");
+    }
+  } else text.split("\n").forEach((l) => take(l, null));
+  return out.filter((r) => r.remark).concat(verdict ? [verdict] : []);
 }
 
-// Insert remarks into a section body (or a whole short file) after the paragraph each one quotes.
-// The body's own text is never changed, so deleting the callouts gives back the original exactly.
+const remarkBlock = (r) => r.verdict
+  ? `\n\n> [!editor|verdict] Verdict: ${r.level}\n> ${r.remark || "No further remarks."}`
+  : `\n\n> [!editor|${r.level}] ${cap(r.level)}\n> ${r.text}`;
+
+// Insert remarks into a section body (or a whole short file) after the paragraph each one quotes,
+// and the verdict after the last paragraph. The body's own text is never changed, so deleting the
+// callouts gives back the original exactly.
 function placeRemarks(body, remarks) {
   const clean = stripRemarks(body);
   const blocks = [];
@@ -165,9 +193,11 @@ function placeRemarks(body, remarks) {
   while ((m = re.exec(clean))) {
     if (!/^\s*#/.test(m[0])) blocks.push({ end: m.index + m[0].length, text: norm(m[0]), notes: [] });
   }
-  if (!blocks.length) return { body: clean, placed: 0, unplaced: remarks.length };
+  const notes = remarks.filter((r) => !r.verdict);
+  const verdict = remarks.find((r) => r.verdict);
+  if (!blocks.length) return { body: clean, placed: 0, unplaced: notes.length };
   let unplaced = 0;
-  for (const r of remarks) {
+  for (const r of notes) {
     const q = norm(r.quote);
     let target = q ? blocks.find((b) => b.text.includes(q)) : null;
     if (!target && q) {
@@ -181,17 +211,22 @@ function placeRemarks(body, remarks) {
       if (best < 0.6) target = null;
     }
     if (!target) { unplaced++; target = blocks[blocks.length - 1]; }
-    let remark = r.remark.replace(/\s*\n\s*/g, " ").trim();
-    if (r.quote && !norm(remark).startsWith(`"${q}`)) remark = `"${r.quote}": ${remark}`;
-    target.notes.push(remark);
+    let text = r.remark.replace(/\s*\n\s*/g, " ").trim();
+    if (r.quote && !norm(text).startsWith(`"${q}`)) text = `"${r.quote}": ${text}`;
+    target.notes.push({ ...r, text });
   }
+  if (verdict) blocks[blocks.length - 1].notes.push(verdict);
   let out = clean;
   for (const b of [...blocks].reverse()) {
     if (!b.notes.length) continue;
-    out = out.slice(0, b.end) + b.notes.map((n) => `\n\n> [!editor]\n> ${n}`).join("") + out.slice(b.end);
+    out = out.slice(0, b.end) + b.notes.map(remarkBlock).join("") + out.slice(b.end);
   }
-  return { body: out, placed: remarks.length - unplaced, unplaced };
+  return { body: out, placed: notes.length - unplaced, unplaced };
 }
+
+// "1 fix, 2 consider" for the confirmation.
+const tally = (list) => LEVELS.map((l) => [l, list.filter((r) => !r.verdict && r.level === l).length])
+  .filter(([, n]) => n).map(([l, n]) => `${n} ${l}`).join(", ");
 
 // Ask the loaded LM Studio model for editor remarks on one section, directly, so the review does not
 // depend on the agent model making a second tool call. LM Studio's address and token come from
@@ -293,7 +328,7 @@ module.exports.runtime = {
             try { reply = JSON.parse(row.response || "{}").text || ""; } catch { continue; }
             reply = reply.replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/^[\s\S]*<\/think>/i, "").trim();
             // The confirmation after annotate is a status message, not text to save.
-            if (/editor remarks? to /i.test(reply) && /ledger\/backups|Obsidian/i.test(reply)) continue;
+            if (/editor remarks?\b[^.]*\bto |No changes suggested for /i.test(reply) && /ledger\/backups|Obsidian/i.test(reply)) continue;
             if (reply) return resolve(reply);
           }
           resolve(null);
@@ -461,7 +496,9 @@ module.exports.runtime = {
       // Put editor remarks into a file (one section, or the whole of a short file) and save it.
       const annotate = (hit, wanted, list, how) => {
         if (hit.stage === "canon") return `${hit.name} is in canon waiting to sync. Promote it or edit it by hand.`;
-        if (!list.length) return "Nothing was changed: no remarks were given. Send them one per line as \"exact words\" => remark.";
+        if (!list.length) return "Nothing was changed: no remarks were given. Send them one per line as [fix|consider|polish|praise] \"exact words\" => remark.";
+        const n = list.filter((r) => !r.verdict).length;
+        const verdict = list.find((r) => r.verdict);
         const old = fs.readFileSync(hit.full, "utf8");
         const parts = splitSections(old);
         let auto = false;
@@ -483,9 +520,9 @@ module.exports.runtime = {
         }
         const backupNote = backupOf(hit, old);
         fs.writeFileSync(hit.full, updated);
-        ledger("annotated", `${hit.stage}/${hit.name}`, `${where === "the whole file" ? "" : where + " "}(${list.length} remarks${how ? ", " + how : ""})`);
-        say(`added ${list.length} editor remarks to ${hit.stage}/${hit.name}`);
-        return `Added ${list.length} editor remark${list.length === 1 ? "" : "s"} to ${where} of ${hit.stage}/${hit.name}` +
+        ledger("annotated", `${hit.stage}/${hit.name}`, `${where === "the whole file" ? "" : where + " "}(${n} remarks${n ? ": " + tally(list) : ""}${verdict ? "; verdict " + verdict.level : ""}${how ? ", " + how : ""})`);
+        say(`added ${n} editor remarks to ${hit.stage}/${hit.name}`);
+        return `Added ${n} editor remark${n === 1 ? "" : "s"}${n ? ` (${tally(list)})` : ""}${verdict ? ` and the verdict "${verdict.level}"` : ""} to ${where} of ${hit.stage}/${hit.name}` +
           `${auto ? " (the section last read)" : ""}, each after the paragraph it concerns` +
           `${result.unplaced ? `; ${result.unplaced} could not be matched to a paragraph and went after the last one` : ""}. ` +
           `Earlier editor remarks there were replaced; the text itself is unchanged and the file is saved, so it shows in Obsidian now.` +
@@ -509,13 +546,16 @@ module.exports.runtime = {
         let raw;
         try { raw = await reviewText(reviewed, model, path.join(base, "prompts", "editor-remarks-prompt.txt")); }
         catch (e) { return `Nothing was changed: the review could not run (${e.message}). Tell the user this exactly.`; }
-        const list = parseRemarks(raw).filter((r) => r.quote);
-        if (!list.length) return `Nothing was changed: the review came back with no remarks in the expected form. Tell the user this exactly.`;
+        const list = parseRemarks(raw).filter((r) => r.quote || r.verdict);
+        if (!list.length) return `Nothing was changed: the review came back with no remarks or verdict in the expected form. Tell the user this exactly.`;
+        const n = list.filter((r) => !r.verdict).length;
+        const verdict = list.find((r) => r.verdict);
         const done = annotate(hit, sec, list, "reviewed");
         if (!done.startsWith("Added")) return done;
         const where = sec ? `section ${sec} of ${hit.name}` : hit.name;
         return `Done. Reply to the user with only this sentence, word for word, and nothing else: ` +
-          `"Added ${list.length} editor remark${list.length === 1 ? "" : "s"} to ${where}, after the paragraphs they concern; open it in Obsidian to review."`;
+          `"${n ? `Added ${n} editor remark${n === 1 ? "" : "s"} (${tally(list)}) to ${where}` : `No changes suggested for ${where}`}` +
+          `${verdict ? `; verdict: ${verdict.level}` : ""}. Open it in Obsidian to review."`;
       }
 
       if (action === "revise") {
@@ -530,7 +570,7 @@ module.exports.runtime = {
         }
         // A reply holding editor callouts is remarks on the text, wherever the model put them: place
         // each after its paragraph in the file's own text rather than saving the model's copy.
-        if (/^>\s*\[!editor\]/m.test(String(text))) return annotate(hit, section, parseRemarks(text), fromReply ? "from previous reply" : "");
+        if (/^>\s*\[!editor(?:\|[^\]\n]*)?\]/m.test(String(text))) return annotate(hit, section, parseRemarks(text), fromReply ? "from previous reply" : "");
         const old = fs.readFileSync(hit.full, "utf8");
         // No section given, but the last thing done to this file was reading one section: the reply
         // being saved is that section's, so revise that section rather than replace the whole file.
