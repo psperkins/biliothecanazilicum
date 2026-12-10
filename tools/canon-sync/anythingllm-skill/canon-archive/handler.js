@@ -193,12 +193,30 @@ function placeRemarks(body, remarks) {
   return { body: out, placed: remarks.length - unplaced, unplaced };
 }
 
-const annotateInstructions = (file, section) =>
-  "The user asked for nothing else, so review this for editorial remarks. Do NOT write the text out. Instead call " +
-  `the Canon archive tool again right now with action "annotate", file "${file}"${section ? `, section "${section}"` : ""}, ` +
-  "and remarks: one remark per line, each starting with the exact words it concerns in double quotes, copied from the " +
-  'text, then => and the remark, e.g.\n"exact words from the text" => what to change and why\n' +
-  "The tool places each remark after its paragraph and saves the file. After it answers, reply with its answer only."
+// Ask the loaded LM Studio model for editor remarks on one section, directly, so the review does not
+// depend on the agent model making a second tool call. LM Studio's address and token come from
+// AnythingLLM's own settings (this skill runs inside AnythingLLM).
+const REMARK_TEMPERATURE = 0.3;
+async function reviewText(text, model, promptFile) {
+  const baseUrl = (process.env.LMSTUDIO_BASE_PATH || "http://localhost:1234/v1").replace(/\/+$/, "");
+  const headers = { "Content-Type": "application/json" };
+  if (process.env.LMSTUDIO_AUTH_TOKEN) headers.Authorization = `Bearer ${process.env.LMSTUDIO_AUTH_TOKEN}`;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 15 * 60 * 1000);
+  try {
+    const res = await fetch(`${baseUrl}/chat/completions`, {
+      method: "POST", headers, signal: ctl.signal,
+      body: JSON.stringify({
+        model, temperature: REMARK_TEMPERATURE, stream: false,
+        messages: [{ role: "system", content: fs.readFileSync(promptFile, "utf8") }, { role: "user", content: text }],
+      }),
+    });
+    if (!res.ok) throw new Error(`LM Studio answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    const data = await res.json();
+    return String(data.choices?.[0]?.message?.content || "")
+      .replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/^[\s\S]*<\/think>/i, "").trim();
+  } finally { clearTimeout(timer); }
+}
 
 const outline = (sections) => sections.map((s, i) => `${i + 1}. ${s.heading.replace(/^#+\s*/, "")} (${words(s.body)} words)`).join("\n");
 
@@ -245,6 +263,15 @@ module.exports.runtime = {
     // so long text never has to be copied into a tool call. Replies to archive commands that change or
     // list files (draft, revise, edit, promote, publish, retract, audit) are skipped; replies to /read and
     // to free-form requests ("editorialize it") count.
+    // The chat model set on this workspace (AnythingLLM's database), for the direct review call.
+    const workspaceModel = () => new Promise((resolve) => {
+      const workspace = Number(this.super?.handlerProps?.invocation?.workspace_id);
+      if (!workspace) return resolve(null);
+      const storage = process.env.STORAGE_DIR ||
+        path.join(os.homedir(), "Library", "Application Support", "anythingllm-desktop", "storage");
+      execFile("/usr/bin/sqlite3", ["-readonly", path.join(storage, "anythingllm.db"),
+        `SELECT chatModel FROM workspaces WHERE id = ${workspace};`], (err, out) => resolve(err ? null : String(out).trim() || null));
+    });
     const lastReply = () => new Promise((resolve) => {
       const inv = this.super?.handlerProps?.invocation || {};
       const workspace = Number(inv.workspace_id);
@@ -327,6 +354,7 @@ module.exports.runtime = {
     // For read and revise, find the section wherever it ended up: the section field, the file name,
     // or the user's own message (the preset text plus what they typed, e.g. "… section I and …").
     let askedNothingElse = false;
+    let pendingReview = null;
     if ((action === "read" || action === "revise" || action === "annotate") && file) {
       const fromFile = splitFileSection(file);
       if (fromFile.section && !locate(file) && locate(fromFile.file)) { file = fromFile.file; section = section || fromFile.section; }
@@ -371,16 +399,18 @@ module.exports.runtime = {
           // Recorded so a following /revise without a section goes to this section, not the whole file.
           ledger("read", `${hit.stage}/${hit.name}`, `section ${found.index + 1} "${s.heading.replace(/^#+\s*/, "")}"`);
           say(`read section ${found.index + 1} of ${hit.stage}/${hit.name}`);
-          return `${hit.stage}/${hit.name}, section ${found.index + 1} of ${sections.length} ` +
+          if (askedNothingElse) pendingReview = { hit, section: String(found.index + 1), text: `${s.heading}\n${stripRemarks(s.body).trim()}` };
+          else return `${hit.stage}/${hit.name}, section ${found.index + 1} of ${sections.length} ` +
             `(${words(s.body)} words). This is only that section, word for word; work on it alone.` +
-            `${askedNothingElse ? ` ${annotateInstructions(hit.name, String(found.index + 1))}` : ""}\n\n${s.heading}\n${stripRemarks(s.body).trim()}`;
+            `\n\n${s.heading}\n${stripRemarks(s.body).trim()}`;
         }
-        if (words(content) > WHOLE_FILE_WORDS && sections.length > 1) {
+        if (!pendingReview && words(content) > WHOLE_FILE_WORDS && sections.length > 1) {
           return `STOP. Nothing was read, and you have NOT seen any of ${hit.name}. It is ${words(content)} words, too long to ` +
             `work on whole. Do not write, quote, summarise or editorialise any of it. Reply only with this list of its sections ` +
             `and ask the user which one to read, e.g. "/read ${hit.name} section 1 …":\n${outline(sections)}`;
         }
-        return `${hit.stage}/${hit.name}:${askedNothingElse ? ` ${annotateInstructions(hit.name, null)}` : ""}\n\n${stripRemarks(content)}`;
+        if (!pendingReview && askedNothingElse) pendingReview = { hit, section: null, text: stripRemarks(content) };
+        else if (!pendingReview) return `${hit.stage}/${hit.name}:\n\n${content}`;
       }
 
       if (action === "recall") return await recall(file || title);
@@ -466,6 +496,26 @@ module.exports.runtime = {
         const hit = locate(file);
         if (!hit) return notFound(file);
         return annotate(hit, section, parseRemarks(remarks || text), "");
+      }
+
+      // "/read file [n]" with nothing else asked: review the section with the loaded model, write the
+      // remarks into the file after their paragraphs, and give the chat a one-line confirmation.
+      if (pendingReview) {
+        const { hit, section: sec, text: reviewed } = pendingReview;
+        if (hit.stage === "canon") return `${hit.name} is in canon waiting to sync, so remarks can't be written into it. Promote it or edit it by hand.`;
+        const model = (await workspaceModel()) || process.env.LMSTUDIO_MODEL_PREF;
+        if (!model) return "Nothing was changed: I could not tell which LM Studio model to use for the review.";
+        say(`reviewing ${sec ? `section ${sec} of ` : ""}${hit.name} with ${model}`);
+        let raw;
+        try { raw = await reviewText(reviewed, model, path.join(base, "prompts", "editor-remarks-prompt.txt")); }
+        catch (e) { return `Nothing was changed: the review could not run (${e.message}). Tell the user this exactly.`; }
+        const list = parseRemarks(raw).filter((r) => r.quote);
+        if (!list.length) return `Nothing was changed: the review came back with no remarks in the expected form. Tell the user this exactly.`;
+        const done = annotate(hit, sec, list, "reviewed");
+        if (!done.startsWith("Added")) return done;
+        const where = sec ? `section ${sec} of ${hit.name}` : hit.name;
+        return `Done. Reply to the user with only this sentence, word for word, and nothing else: ` +
+          `"Added ${list.length} editor remark${list.length === 1 ? "" : "s"} to ${where}, after the paragraphs they concern; open it in Obsidian to review."`;
       }
 
       if (action === "revise") {
