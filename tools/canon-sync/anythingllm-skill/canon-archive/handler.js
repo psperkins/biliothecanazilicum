@@ -252,7 +252,10 @@ module.exports.runtime = {
       const fromFile = splitFileSection(file);
       if (fromFile.section && !locate(file) && locate(fromFile.file)) { file = fromFile.file; section = section || fromFile.section; }
       const users = (this.super?._chats || []).filter((c) => c.from === "USER");
-      const said = String(users[users.length - 1]?.content || "");
+      // The file's own name is not a section request ("my-story-part-1.md" is not "part 1").
+      const hitName = locate(file)?.name;
+      const said = String(users[users.length - 1]?.content || "")
+        .split(String(file)).join(" ").split(hitName || "\u0000").join(" ").replace(/\S+\.(md|txt)\b/gi, " ");
       // What the user typed after the preset: from the file name onwards (the preset text ends with ":").
       const typed = said.includes(":") ? said.slice(said.lastIndexOf(":") + 1) : said.replace(/^@agent\s*/i, "").replace(/^\/\w+\s*/, "");
       if (!section) {
