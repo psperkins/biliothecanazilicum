@@ -98,6 +98,18 @@ function findSection(sections, wanted) {
   return { error: hits.length ? "several sections match" : "no section matches", candidates: hits.map(([i]) => i) };
 }
 
+// "section IV", "part 4", "section-xiii" in a file name or message -> "IV" / "4" / "xiii".
+const SECTION_WORD = /(?:^|[\s,;:._-])(?:section|part|chapter|sect?\.?)[\s._-]*([ivxlc]+|\d+)\b/i;
+
+// Local models often put the section into the file name ("the-art-of-transmission section 1")
+// instead of the section field. Split it back out.
+function splitFileSection(file) {
+  const raw = String(file || "").trim();
+  const m = raw.match(SECTION_WORD);
+  if (!m) return { file: raw, section: null };
+  return { file: raw.slice(0, m.index).replace(/[\s,;:._-]+$/, "").trim(), section: m[1] };
+}
+
 const outline = (sections) => sections.map((s, i) => `${i + 1}. ${s.heading.replace(/^#+\s*/, "")} (${words(s.body)} words)`).join("\n");
 
 module.exports.runtime = {
@@ -213,6 +225,19 @@ module.exports.runtime = {
     const notFound = (name) => `No file named '${name}' in drafts, pending or canon. ` + listing();
     const listing = () => STAGES.map((s) => `${s}: ${files(s).join(", ") || "(empty)"}`).join("\n");
 
+    // For read and revise, find the section wherever it ended up: the section field, the file name,
+    // or the user's own message (the preset text plus what they typed, e.g. "… section I and …").
+    if ((action === "read" || action === "revise") && file) {
+      const fromFile = splitFileSection(file);
+      if (fromFile.section && !locate(file) && locate(fromFile.file)) { file = fromFile.file; section = section || fromFile.section; }
+      if (!section) {
+        const users = (this.super?._chats || []).filter((c) => c.from === "USER");
+        const said = String(users[users.length - 1]?.content || "");
+        const m = said.match(SECTION_WORD);
+        if (m && said.toLowerCase().includes(slug(String(file).replace(TEXT, "")).split("-")[0])) section = m[1];
+      }
+    }
+
     try {
       STAGES.concat("ledger").forEach((s) => fs.mkdirSync(path.join(source, s), { recursive: true }));
 
@@ -238,8 +263,9 @@ module.exports.runtime = {
             `(${words(s.body)} words). This is only that section, word for word; work on it alone:\n\n${s.heading}\n${s.body.trim()}`;
         }
         if (words(content) > WHOLE_FILE_WORDS && sections.length > 1) {
-          return `Nothing was read: ${hit.name} is ${words(content)} words, too long to work on whole without losing text. ` +
-            `Tell the user to read it one section at a time, e.g. "/read ${hit.name} section 1 …". Its sections are:\n${outline(sections)}`;
+          return `STOP. Nothing was read, and you have NOT seen any of ${hit.name}. It is ${words(content)} words, too long to ` +
+            `work on whole. Do not write, quote, summarise or editorialise any of it. Reply only with this list of its sections ` +
+            `and ask the user which one to read, e.g. "/read ${hit.name} section 1 …":\n${outline(sections)}`;
         }
         return `${hit.stage}/${hit.name}:\n\n${content}`;
       }
