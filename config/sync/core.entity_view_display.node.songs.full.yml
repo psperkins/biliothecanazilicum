@@ -71,7 +71,6 @@ third_party_settings:
         layout_settings:
           label: ''
           context_mapping: {  }
-          column_widths: 50-50
           custom_id: ''
           custom_classes: ''
           custom_class_choose: {  }
@@ -90,6 +89,7 @@ third_party_settings:
               region_classes: ''
               region_styles: ''
               region_data: ''
+          column_widths: 50-50
         components:
           02e5ff49-d3b6-49d6-a6dc-1cd3b55c7a1c:
             uuid: 02e5ff49-d3b6-49d6-a6dc-1cd3b55c7a1c
@@ -107,7 +107,7 @@ third_party_settings:
                 label: hidden
                 settings: {  }
                 third_party_settings: {  }
-            weight: 6
+            weight: 8
             additional:
               bootstrap_styles:
                 block_style:
@@ -210,7 +210,7 @@ third_party_settings:
                 label: hidden
                 settings: {  }
                 third_party_settings: {  }
-            weight: 7
+            weight: 9
             additional:
               bootstrap_styles:
                 block_style:
@@ -308,7 +308,7 @@ third_party_settings:
               context_mapping: {  }
               views_label: ''
               items_per_page: null
-            weight: 11
+            weight: 13
             additional:
               bootstrap_styles:
                 block_style:
@@ -418,7 +418,7 @@ third_party_settings:
                   navigation: 0
                   activity: 0
                 third_party_settings: {  }
-            weight: 9
+            weight: 11
             additional:
               bootstrap_styles:
                 block_style:
@@ -521,110 +521,6 @@ third_party_settings:
                   class: ''
                   style: ''
                   data: ''
-          efdf5039-4b1a-463a-8343-8a88c6c766e1:
-            uuid: efdf5039-4b1a-463a-8343-8a88c6c766e1
-            region: second
-            configuration:
-              id: 'field_block:node:songs:field_bandcamp_product'
-              label: 'Bandcamp Product'
-              label_display: ''
-              provider: layout_builder
-              context_mapping:
-                entity: layout_builder.entity
-                view_mode: view_mode
-              formatter:
-                type: entity_reference_entity_view
-                label: hidden
-                settings:
-                  view_mode: default
-                third_party_settings: {  }
-            weight: 5
-            additional:
-              bootstrap_styles:
-                block_style:
-                  background:
-                    background_type: null
-                  background_color:
-                    class: null
-                  background_media:
-                    image:
-                      media_id: null
-                    video:
-                      media_id: null
-                    background_options:
-                      background_position: center
-                      background_repeat: no-repeat
-                      background_attachment: not_fixed
-                      background_size: cover
-                  text_color:
-                    class: null
-                  text_alignment:
-                    class: null
-                  padding:
-                    class: _none
-                  padding_left:
-                    class: _none
-                  padding_top:
-                    class: _none
-                  padding_right:
-                    class: _none
-                  padding_bottom:
-                    class: _none
-                  margin:
-                    class: _none
-                  margin_left:
-                    class: _none
-                  margin_top:
-                    class: _none
-                  margin_right:
-                    class: _none
-                  margin_bottom:
-                    class: _none
-                  border:
-                    border_style:
-                      class: null
-                    border_width:
-                      class: _none
-                    border_color:
-                      class: null
-                    rounded_corners:
-                      class: _none
-                    border_left_style:
-                      class: null
-                    border_left_width:
-                      class: _none
-                    border_left_color:
-                      class: null
-                    border_top_style:
-                      class: null
-                    border_top_width:
-                      class: _none
-                    border_top_color:
-                      class: null
-                    border_right_style:
-                      class: null
-                    border_right_width:
-                      class: _none
-                    border_right_color:
-                      class: null
-                    border_bottom_style:
-                      class: null
-                    border_bottom_width:
-                      class: _none
-                    border_bottom_color:
-                      class: null
-                    rounded_corner_top_left:
-                      class: _none
-                    rounded_corner_top_right:
-                      class: _none
-                    rounded_corner_bottom_left:
-                      class: _none
-                    rounded_corner_bottom_right:
-                      class: _none
-                  box_shadow:
-                    class: null
-                  scroll_effects:
-                    class: null
           3174e11f-7d7d-425c-8af3-0af534e33718:
             uuid: 3174e11f-7d7d-425c-8af3-0af534e33718
             region: first
@@ -636,7 +532,7 @@ third_party_settings:
               context_mapping: {  }
               views_label: ''
               items_per_page: null
-            weight: 8
+            weight: 10
             additional:
               bootstrap_styles:
                 block_style:
@@ -739,9 +635,129 @@ third_party_settings:
                   class: ''
                   style: ''
                   data: ''
+          1cd59408-4449-4464-a683-f38049ecedcf:
+            uuid: 1cd59408-4449-4464-a683-f38049ecedcf
+            region: second
+            configuration:
+              id: 'field_block:node:songs:field_collection'
+              label: Collection
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: entity_reference_label
+                label: inline
+                settings:
+                  link: true
+                third_party_settings: {  }
+            weight: 12
+            additional:
+              bootstrap_styles:
+                block_style:
+                  background:
+                    background_type: null
+                  background_color:
+                    class: null
+                  background_media:
+                    image:
+                      media_id: null
+                    video:
+                      media_id: null
+                    background_options:
+                      background_position: center
+                      background_repeat: no-repeat
+                      background_attachment: not_fixed
+                      background_size: cover
+                  text_color:
+                    class: null
+                  text_alignment:
+                    class: null
+                  padding:
+                    class: _none
+                  padding_left:
+                    class: _none
+                  padding_top:
+                    class: _none
+                  padding_right:
+                    class: _none
+                  padding_bottom:
+                    class: _none
+                  margin:
+                    class: _none
+                  margin_left:
+                    class: _none
+                  margin_top:
+                    class: _none
+                  margin_right:
+                    class: _none
+                  margin_bottom:
+                    class: _none
+                  border:
+                    border_style:
+                      class: null
+                    border_width:
+                      class: _none
+                    border_color:
+                      class: null
+                    rounded_corners:
+                      class: _none
+                    border_left_style:
+                      class: null
+                    border_left_width:
+                      class: _none
+                    border_left_color:
+                      class: null
+                    border_top_style:
+                      class: null
+                    border_top_width:
+                      class: _none
+                    border_top_color:
+                      class: null
+                    border_right_style:
+                      class: null
+                    border_right_width:
+                      class: _none
+                    border_right_color:
+                      class: null
+                    border_bottom_style:
+                      class: null
+                    border_bottom_width:
+                      class: _none
+                    border_bottom_color:
+                      class: null
+                    rounded_corner_top_left:
+                      class: _none
+                    rounded_corner_top_right:
+                      class: _none
+                    rounded_corner_bottom_left:
+                      class: _none
+                    rounded_corner_bottom_right:
+                      class: _none
+                  box_shadow:
+                    class: null
+                  scroll_effects:
+                    class: null
+              component_attributes:
+                block_attributes:
+                  id: ''
+                  class: mb-3
+                  style: ''
+                  data: ''
+                block_title_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
+                block_content_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
           cf46d2cf-21b5-4fe9-95f0-d1cfec4b14ce:
             uuid: cf46d2cf-21b5-4fe9-95f0-d1cfec4b14ce
-            region: first
+            region: second
             configuration:
               id: 'field_block:node:songs:field_production_notes'
               label: 'Production Notes'
@@ -755,12 +771,12 @@ third_party_settings:
                 label: hidden
                 settings: {  }
                 third_party_settings: {  }
-            weight: 5
+            weight: 9
             additional:
               component_attributes:
                 block_attributes:
                   id: ''
-                  class: 'p-3 bg-info me-3 mb-3'
+                  class: 'p-3 pe-0 bg-info-subtle mb-3'
                   style: ''
                   data: ''
                 block_title_attributes:
@@ -773,6 +789,110 @@ third_party_settings:
                   class: ''
                   style: ''
                   data: ''
+              bootstrap_styles:
+                block_style:
+                  background:
+                    background_type: null
+                  background_color:
+                    class: null
+                  background_media:
+                    image:
+                      media_id: null
+                    video:
+                      media_id: null
+                    background_options:
+                      background_position: center
+                      background_repeat: no-repeat
+                      background_attachment: not_fixed
+                      background_size: cover
+                  text_color:
+                    class: null
+                  text_alignment:
+                    class: null
+                  padding:
+                    class: _none
+                  padding_left:
+                    class: _none
+                  padding_top:
+                    class: _none
+                  padding_right:
+                    class: _none
+                  padding_bottom:
+                    class: _none
+                  margin:
+                    class: _none
+                  margin_left:
+                    class: _none
+                  margin_top:
+                    class: _none
+                  margin_right:
+                    class: _none
+                  margin_bottom:
+                    class: _none
+                  border:
+                    border_style:
+                      class: null
+                    border_width:
+                      class: _none
+                    border_color:
+                      class: null
+                    rounded_corners:
+                      class: _none
+                    border_left_style:
+                      class: null
+                    border_left_width:
+                      class: _none
+                    border_left_color:
+                      class: null
+                    border_top_style:
+                      class: null
+                    border_top_width:
+                      class: _none
+                    border_top_color:
+                      class: null
+                    border_right_style:
+                      class: null
+                    border_right_width:
+                      class: _none
+                    border_right_color:
+                      class: null
+                    border_bottom_style:
+                      class: null
+                    border_bottom_width:
+                      class: _none
+                    border_bottom_color:
+                      class: null
+                    rounded_corner_top_left:
+                      class: _none
+                    rounded_corner_top_right:
+                      class: _none
+                    rounded_corner_bottom_left:
+                      class: _none
+                    rounded_corner_bottom_right:
+                      class: _none
+                  box_shadow:
+                    class: null
+                  scroll_effects:
+                    class: null
+          f86a8bba-2009-468d-a5e1-77c53d0aaea7:
+            uuid: f86a8bba-2009-468d-a5e1-77c53d0aaea7
+            region: second
+            configuration:
+              id: 'field_block:node:songs:field_vessel'
+              label: IZIZOP
+              label_display: ''
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: entity_reference_label
+                label: inline
+                settings:
+                  link: true
+                third_party_settings: {  }
+            weight: 11
+            additional:
               bootstrap_styles:
                 block_style:
                   background:
@@ -978,144 +1098,24 @@ third_party_settings:
                   class: ''
                   style: ''
                   data: ''
-          1cd59408-4449-4464-a683-f38049ecedcf:
-            uuid: 1cd59408-4449-4464-a683-f38049ecedcf
-            region: second
+          efdf5039-4b1a-463a-8343-8a88c6c766e1:
+            uuid: efdf5039-4b1a-463a-8343-8a88c6c766e1
+            region: first
             configuration:
-              id: 'field_block:node:songs:field_collection'
-              label: Collection
-              label_display: '0'
-              provider: layout_builder
-              context_mapping:
-                entity: layout_builder.entity
-                view_mode: view_mode
-              formatter:
-                type: entity_reference_label
-                label: inline
-                settings:
-                  link: true
-                third_party_settings: {  }
-            weight: 8
-            additional:
-              bootstrap_styles:
-                block_style:
-                  background:
-                    background_type: null
-                  background_color:
-                    class: null
-                  background_media:
-                    image:
-                      media_id: null
-                    video:
-                      media_id: null
-                    background_options:
-                      background_position: center
-                      background_repeat: no-repeat
-                      background_attachment: not_fixed
-                      background_size: cover
-                  text_color:
-                    class: null
-                  text_alignment:
-                    class: null
-                  padding:
-                    class: _none
-                  padding_left:
-                    class: _none
-                  padding_top:
-                    class: _none
-                  padding_right:
-                    class: _none
-                  padding_bottom:
-                    class: _none
-                  margin:
-                    class: _none
-                  margin_left:
-                    class: _none
-                  margin_top:
-                    class: _none
-                  margin_right:
-                    class: _none
-                  margin_bottom:
-                    class: _none
-                  border:
-                    border_style:
-                      class: null
-                    border_width:
-                      class: _none
-                    border_color:
-                      class: null
-                    rounded_corners:
-                      class: _none
-                    border_left_style:
-                      class: null
-                    border_left_width:
-                      class: _none
-                    border_left_color:
-                      class: null
-                    border_top_style:
-                      class: null
-                    border_top_width:
-                      class: _none
-                    border_top_color:
-                      class: null
-                    border_right_style:
-                      class: null
-                    border_right_width:
-                      class: _none
-                    border_right_color:
-                      class: null
-                    border_bottom_style:
-                      class: null
-                    border_bottom_width:
-                      class: _none
-                    border_bottom_color:
-                      class: null
-                    rounded_corner_top_left:
-                      class: _none
-                    rounded_corner_top_right:
-                      class: _none
-                    rounded_corner_bottom_left:
-                      class: _none
-                    rounded_corner_bottom_right:
-                      class: _none
-                  box_shadow:
-                    class: null
-                  scroll_effects:
-                    class: null
-              component_attributes:
-                block_attributes:
-                  id: ''
-                  class: mb-3
-                  style: ''
-                  data: ''
-                block_title_attributes:
-                  id: ''
-                  class: ''
-                  style: ''
-                  data: ''
-                block_content_attributes:
-                  id: ''
-                  class: ''
-                  style: ''
-                  data: ''
-          f86a8bba-2009-468d-a5e1-77c53d0aaea7:
-            uuid: f86a8bba-2009-468d-a5e1-77c53d0aaea7
-            region: second
-            configuration:
-              id: 'field_block:node:songs:field_vessel'
-              label: IZIZOP
+              id: 'field_block:node:songs:field_bandcamp_product'
+              label: 'Bandcamp Product'
               label_display: ''
               provider: layout_builder
               context_mapping:
                 entity: layout_builder.entity
                 view_mode: view_mode
               formatter:
-                type: entity_reference_label
-                label: inline
+                type: entity_reference_entity_view
+                label: hidden
                 settings:
-                  link: true
+                  view_mode: default
                 third_party_settings: {  }
-            weight: 9
+            weight: 7
             additional:
               bootstrap_styles:
                 block_style:
