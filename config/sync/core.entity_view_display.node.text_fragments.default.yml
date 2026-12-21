@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - field.field.node.text_fragments.feeds_item
+    - field.field.node.text_fragments.field_additional_references
     - field.field.node.text_fragments.field_associated_audio_fragment
     - field.field.node.text_fragments.field_associated_images
     - field.field.node.text_fragments.field_attribution
@@ -530,7 +531,7 @@ third_party_settings:
                 label: hidden
                 settings: {  }
                 third_party_settings: {  }
-            weight: 1
+            weight: 2
             additional:
               bootstrap_styles:
                 block_style:
@@ -825,12 +826,52 @@ third_party_settings:
                     class: null
                   scroll_effects:
                     class: null
+          d2f50dac-a543-4047-8f45-207e7138ef2b:
+            uuid: d2f50dac-a543-4047-8f45-207e7138ef2b
+            region: second
+            configuration:
+              id: 'field_block:node:text_fragments:field_additional_references'
+              label_display: '0'
+              context_mapping:
+                entity: layout_builder.entity
+              formatter:
+                type: entity_reference_label
+                label: above
+                settings:
+                  link: true
+                third_party_settings: {  }
+            weight: 1
+            additional:
+              component_attributes:
+                block_attributes:
+                  id: ''
+                  class: 'fs-4 fw-bold m-3 border p-2 w-100'
+                  style: ''
+                  data: ''
+                block_title_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
+                block_content_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
         third_party_settings: {  }
 id: node.text_fragments.default
 targetEntityType: node
 bundle: text_fragments
 mode: default
 content:
+  field_additional_references:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 9
+    region: content
   field_associated_images:
     type: entity_reference_entity_view
     label: above

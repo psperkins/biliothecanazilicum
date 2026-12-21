@@ -1,0 +1,24 @@
+uuid: 3c707393-8ef3-4e26-b36a-6089a683861a
+langcode: en
+status: true
+dependencies:
+  config:
+    - block_content.type.donation_block
+    - field.storage.block_content.field_html
+    - filter.format.full_html
+  module:
+    - text
+id: block_content.donation_block.field_html
+field_name: field_html
+entity_type: block_content
+bundle: donation_block
+label: HTML
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats:
+    - full_html
+field_type: text_long

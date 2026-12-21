@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - field.field.node.songs.field_addendums
+    - field.field.node.songs.field_additional_references
     - field.field.node.songs.field_bandcamp_product
     - field.field.node.songs.field_collection
     - field.field.node.songs.field_image
@@ -27,6 +28,7 @@ dependencies:
     - path
     - tagify
     - text
+    - text_with_summary
 third_party_settings:
   field_group:
     group_song_data:
@@ -55,6 +57,7 @@ third_party_settings:
         - field_collection
         - field_library_location
         - field_vessel
+        - field_additional_references
       label: Taxonomy
       region: content
       parent_name: ''
@@ -86,6 +89,20 @@ content:
     settings:
       rows: 5
       placeholder: ''
+    third_party_settings: {  }
+  field_additional_references:
+    type: tagify_entity_reference_autocomplete_widget
+    weight: 7
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      placeholder: ''
+      suggestions_dropdown: 1
+      show_entity_id: 0
+      show_info_label: 0
+      info_label: ''
+      parent_selection: 1
     third_party_settings: {  }
   field_bandcamp_product:
     type: tagify_entity_reference_autocomplete_widget

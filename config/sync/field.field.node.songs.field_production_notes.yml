@@ -6,7 +6,7 @@ dependencies:
     - field.storage.node.field_production_notes
     - node.type.songs
   module:
-    - text
+    - text_with_summary
 id: node.songs.field_production_notes
 field_name: field_production_notes
 entity_type: node

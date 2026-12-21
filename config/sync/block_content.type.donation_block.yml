@@ -1,0 +1,8 @@
+uuid: 3e720f47-9f5b-4c2a-86b9-b8a9130091ff
+langcode: en
+status: true
+dependencies: {  }
+id: donation_block
+label: 'Donation Block'
+revision: false
+description: null

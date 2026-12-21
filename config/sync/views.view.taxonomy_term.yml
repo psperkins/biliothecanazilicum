@@ -671,7 +671,7 @@ display:
               rendered: true
               rendered_strip: false
           columns: 3
-          cell_min_width: 240
+          cell_min_width: 220
           grid_gutter: 10
           alignment: horizontal
       row:
@@ -805,7 +805,7 @@ display:
           admin_label: ''
           plugin_id: field
           label: ''
-          exclude: true
+          exclude: false
           alter:
             alter_text: false
             text: ''
@@ -1066,6 +1066,69 @@ display:
           multi_type: separator
           separator: ', '
           field_api_classes: false
+        field_library_location:
+          id: field_library_location
+          table: node__field_library_location
+          field: field_library_location
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: field
+          label: ''
+          exclude: false
+          alter:
+            alter_text: true
+            text: '<p> Library Section: {{ field_library_location }}</p>'
+            make_link: false
+            path: ''
+            absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
+            word_boundary: true
+            ellipsis: true
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
+            strip_tags: false
+            trim: false
+            preserve_tags: ''
+            html: false
+          element_type: ''
+          element_class: ''
+          element_label_type: ''
+          element_label_class: ''
+          element_label_colon: false
+          element_wrapper_type: ''
+          element_wrapper_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
+          click_sort_column: target_id
+          type: entity_reference_label
+          settings:
+            link: false
+          group_column: target_id
+          group_columns: {  }
+          group_rows: true
+          delta_limit: 0
+          delta_offset: 0
+          delta_reversed: false
+          delta_first_last: false
+          multi_type: separator
+          separator: ', '
+          field_api_classes: false
         field_catalog_number:
           id: field_catalog_number
           table: node__field_catalog_number
@@ -1130,19 +1193,19 @@ display:
           multi_type: separator
           separator: ', '
           field_api_classes: false
-        field_library_location:
-          id: field_library_location
-          table: node__field_library_location
-          field: field_library_location
+        field_tags:
+          id: field_tags
+          table: node__field_tags
+          field: field_tags
           relationship: none
           group_type: group
           admin_label: ''
           plugin_id: field
           label: ''
-          exclude: false
+          exclude: true
           alter:
-            alter_text: true
-            text: '<p> Library Section: {{ field_library_location }}</p>'
+            alter_text: false
+            text: ''
             make_link: false
             path: ''
             absolute: false
@@ -1167,7 +1230,7 @@ display:
             trim: false
             preserve_tags: ''
             html: false
-          element_type: ''
+          element_type: h4
           element_class: ''
           element_label_type: ''
           element_label_class: ''
@@ -1256,8 +1319,8 @@ display:
           multi_type: separator
           separator: ', '
           field_api_classes: false
-        field_tags:
-          id: field_tags
+        field_tags_1:
+          id: field_tags_1
           table: node__field_tags
           field: field_tags
           relationship: none
@@ -1293,7 +1356,7 @@ display:
             trim: false
             preserve_tags: ''
             html: false
-          element_type: h4
+          element_type: ''
           element_class: ''
           element_label_type: ''
           element_label_class: ''
@@ -1347,19 +1410,6 @@ display:
           expose:
             label: ''
             field_identifier: ''
-          exposed: false
-        sticky:
-          id: sticky
-          table: taxonomy_index
-          field: sticky
-          relationship: none
-          group_type: group
-          admin_label: ''
-          plugin_id: standard
-          order: DESC
-          expose:
-            label: ''
-            field_identifier: sticky
           exposed: false
         created:
           id: created
@@ -1584,11 +1634,34 @@ display:
         operator: AND
         groups:
           1: AND
+      style:
+        type: grid_responsive
+        options:
+          grouping:
+            -
+              field: field_tags_1
+              rendered: false
+              rendered_strip: false
+          columns: 3
+          cell_min_width: 220
+          grid_gutter: 10
+          alignment: horizontal
+      row:
+        type: fields
+        options:
+          default_field_elements: true
+          inline:
+            field_image_1: field_image_1
+            field_building_blocks: field_building_blocks
+          separator: ''
+          hide_empty: false
       query:
         type: views_query
         options: {  }
       defaults:
         title: false
+        style: false
+        row: false
         relationships: false
         fields: false
         sorts: false
@@ -1607,18 +1680,7 @@ display:
           plugin_id: standard
           required: false
       display_description: ''
-      header:
-        area_text_custom:
-          id: area_text_custom
-          table: views
-          field: area_text_custom
-          relationship: none
-          group_type: group
-          admin_label: ''
-          plugin_id: text_custom
-          empty: false
-          content: ''
-          tokenize: false
+      header: {  }
       display_extenders:
         metatag_display_extender:
           metatags: {  }

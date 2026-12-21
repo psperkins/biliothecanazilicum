@@ -5,6 +5,7 @@ dependencies:
   config:
     - core.entity_view_mode.node.token
     - field.field.node.songs.field_addendums
+    - field.field.node.songs.field_additional_references
     - field.field.node.songs.field_bandcamp_product
     - field.field.node.songs.field_collection
     - field.field.node.songs.field_image
@@ -127,6 +128,7 @@ content:
     weight: 0
     region: content
 hidden:
+  field_additional_references: true
   field_sd_breadcrumb_automatic: true
   field_sd_breadcrumb_disabled: true
   field_sd_breadcrumb_mode: true

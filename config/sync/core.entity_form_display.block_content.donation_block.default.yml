@@ -1,0 +1,31 @@
+uuid: fad6975e-e97c-47e4-9f19-1055fe83777e
+langcode: en
+status: true
+dependencies:
+  config:
+    - block_content.type.donation_block
+    - field.field.block_content.donation_block.field_html
+  module:
+    - text
+id: block_content.donation_block.default
+targetEntityType: block_content
+bundle: donation_block
+mode: default
+content:
+  field_html:
+    type: text_textarea
+    weight: 26
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  info:
+    type: string_textfield
+    weight: -5
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden: {  }

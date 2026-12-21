@@ -7,7 +7,7 @@ dependencies:
     - filter.format.content_format
     - paragraphs.paragraphs_type.main_body
   module:
-    - text
+    - text_with_summary
 id: paragraph.main_body.field_body_text
 field_name: field_body_text
 entity_type: paragraph

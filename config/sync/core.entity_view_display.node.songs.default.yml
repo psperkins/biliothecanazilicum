@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - field.field.node.songs.field_addendums
+    - field.field.node.songs.field_additional_references
     - field.field.node.songs.field_bandcamp_product
     - field.field.node.songs.field_collection
     - field.field.node.songs.field_image
@@ -34,6 +35,14 @@ content:
     settings: {  }
     third_party_settings: {  }
     weight: 102
+    region: content
+  field_additional_references:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 112
     region: content
   field_bandcamp_product:
     type: entity_reference_label
