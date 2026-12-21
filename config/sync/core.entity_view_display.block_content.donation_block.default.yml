@@ -1,0 +1,22 @@
+uuid: bfdc247f-df06-4c39-a764-965636f41011
+langcode: en
+status: true
+dependencies:
+  config:
+    - block_content.type.donation_block
+    - field.field.block_content.donation_block.field_html
+  module:
+    - text
+id: block_content.donation_block.default
+targetEntityType: block_content
+bundle: donation_block
+mode: default
+content:
+  field_html:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden: {  }

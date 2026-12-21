@@ -5,6 +5,7 @@ dependencies:
   config:
     - core.entity_view_mode.node.full
     - field.field.node.text_fragments.feeds_item
+    - field.field.node.text_fragments.field_additional_references
     - field.field.node.text_fragments.field_associated_audio_fragment
     - field.field.node.text_fragments.field_associated_images
     - field.field.node.text_fragments.field_attribution
@@ -23,7 +24,10 @@ dependencies:
     - field.field.node.text_fragments.field_tags
     - field.field.node.text_fragments.layout_builder__layout
     - node.type.text_fragments
+  content:
+    - 'block_content:donation_block:9e8a39b9-3e1f-48b4-b1ac-5c02dae0d3de'
   module:
+    - block_content
     - layout_builder
     - layout_discovery
     - user
@@ -767,7 +771,7 @@ third_party_settings:
                 label: hidden
                 settings: {  }
                 third_party_settings: {  }
-            weight: 1
+            weight: 3
             additional:
               bootstrap_styles:
                 block_style:
@@ -990,24 +994,24 @@ third_party_settings:
                   class: py-3
                   style: ''
                   data: ''
-          f7cd2a38-c898-4d42-96d8-1edfb423cb10:
-            uuid: f7cd2a38-c898-4d42-96d8-1edfb423cb10
+          3e714ffb-864b-4333-bf46-3f7dcf4e9663:
+            uuid: 3e714ffb-864b-4333-bf46-3f7dcf4e9663
             region: second
             configuration:
-              id: 'field_block:node:text_fragments:field_associated_images'
-              label: 'Associated Images'
+              id: 'field_block:node:text_fragments:field_additional_references'
+              label: 'Additional References:'
               label_display: ''
               provider: layout_builder
               context_mapping:
                 entity: layout_builder.entity
                 view_mode: view_mode
               formatter:
-                type: entity_reference_entity_view
-                label: hidden
+                type: entity_reference_label
+                label: above
                 settings:
-                  view_mode: large
+                  link: true
                 third_party_settings: {  }
-            weight: 0
+            weight: 1
             additional:
               bootstrap_styles:
                 block_style:
@@ -1094,6 +1098,261 @@ third_party_settings:
                     class: null
                   scroll_effects:
                     class: null
+              component_attributes:
+                block_attributes:
+                  id: ''
+                  class: p-3
+                  style: ''
+                  data: ''
+                block_title_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
+                block_content_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
+          3489d516-5ccd-4d16-a9db-0293fd8749b3:
+            uuid: 3489d516-5ccd-4d16-a9db-0293fd8749b3
+            region: second
+            configuration:
+              id: 'block_content:9e8a39b9-3e1f-48b4-b1ac-5c02dae0d3de'
+              label: Donations
+              label_display: ''
+              provider: block_content
+              context_mapping: {  }
+              view_mode: full
+            weight: 4
+            additional:
+              bootstrap_styles:
+                block_style:
+                  background:
+                    background_type: null
+                  background_color:
+                    class: null
+                  background_media:
+                    image:
+                      media_id: null
+                    video:
+                      media_id: null
+                    background_options:
+                      background_position: center
+                      background_repeat: no-repeat
+                      background_attachment: not_fixed
+                      background_size: cover
+                  text_color:
+                    class: null
+                  text_alignment:
+                    class: null
+                  padding:
+                    class: _none
+                  padding_left:
+                    class: _none
+                  padding_top:
+                    class: _none
+                  padding_right:
+                    class: _none
+                  padding_bottom:
+                    class: _none
+                  margin:
+                    class: _none
+                  margin_left:
+                    class: _none
+                  margin_top:
+                    class: _none
+                  margin_right:
+                    class: _none
+                  margin_bottom:
+                    class: _none
+                  border:
+                    border_style:
+                      class: null
+                    border_width:
+                      class: _none
+                    border_color:
+                      class: null
+                    rounded_corners:
+                      class: _none
+                    border_left_style:
+                      class: null
+                    border_left_width:
+                      class: _none
+                    border_left_color:
+                      class: null
+                    border_top_style:
+                      class: null
+                    border_top_width:
+                      class: _none
+                    border_top_color:
+                      class: null
+                    border_right_style:
+                      class: null
+                    border_right_width:
+                      class: _none
+                    border_right_color:
+                      class: null
+                    border_bottom_style:
+                      class: null
+                    border_bottom_width:
+                      class: _none
+                    border_bottom_color:
+                      class: null
+                    rounded_corner_top_left:
+                      class: _none
+                    rounded_corner_top_right:
+                      class: _none
+                    rounded_corner_bottom_left:
+                      class: _none
+                    rounded_corner_bottom_right:
+                      class: _none
+                  box_shadow:
+                    class: null
+                  scroll_effects:
+                    class: null
+              component_attributes:
+                block_attributes:
+                  id: ''
+                  class: ms-3
+                  style: ''
+                  data: ''
+                block_title_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
+                block_content_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
+          f7cd2a38-c898-4d42-96d8-1edfb423cb10:
+            uuid: f7cd2a38-c898-4d42-96d8-1edfb423cb10
+            region: second
+            configuration:
+              id: 'field_block:node:text_fragments:field_associated_images'
+              label: 'Associated Images'
+              label_display: ''
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: mediaimagelightbox
+                label: hidden
+                settings:
+                  image_style: large
+                  imagelightbox_image_style: ''
+                  captions_source: image_title
+                  inline: 0
+                  lightmode: 0
+                  navigation: 0
+                  activity: 0
+                third_party_settings: {  }
+            weight: 2
+            additional:
+              bootstrap_styles:
+                block_style:
+                  background:
+                    background_type: null
+                  background_color:
+                    class: null
+                  background_media:
+                    image:
+                      media_id: null
+                    video:
+                      media_id: null
+                    background_options:
+                      background_position: center
+                      background_repeat: no-repeat
+                      background_attachment: not_fixed
+                      background_size: cover
+                  text_color:
+                    class: null
+                  text_alignment:
+                    class: null
+                  padding:
+                    class: _none
+                  padding_left:
+                    class: _none
+                  padding_top:
+                    class: _none
+                  padding_right:
+                    class: _none
+                  padding_bottom:
+                    class: _none
+                  margin:
+                    class: _none
+                  margin_left:
+                    class: _none
+                  margin_top:
+                    class: _none
+                  margin_right:
+                    class: _none
+                  margin_bottom:
+                    class: _none
+                  border:
+                    border_style:
+                      class: null
+                    border_width:
+                      class: _none
+                    border_color:
+                      class: null
+                    rounded_corners:
+                      class: _none
+                    border_left_style:
+                      class: null
+                    border_left_width:
+                      class: _none
+                    border_left_color:
+                      class: null
+                    border_top_style:
+                      class: null
+                    border_top_width:
+                      class: _none
+                    border_top_color:
+                      class: null
+                    border_right_style:
+                      class: null
+                    border_right_width:
+                      class: _none
+                    border_right_color:
+                      class: null
+                    border_bottom_style:
+                      class: null
+                    border_bottom_width:
+                      class: _none
+                    border_bottom_color:
+                      class: null
+                    rounded_corner_top_left:
+                      class: _none
+                    rounded_corner_top_right:
+                      class: _none
+                    rounded_corner_bottom_left:
+                      class: _none
+                    rounded_corner_bottom_right:
+                      class: _none
+                  box_shadow:
+                    class: null
+                  scroll_effects:
+                    class: null
+              component_attributes:
+                block_attributes:
+                  id: ''
+                  class: 'ms-3 mb-3'
+                  style: ''
+                  data: ''
+                block_title_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
+                block_content_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
         third_party_settings: {  }
 id: node.text_fragments.full
 targetEntityType: node
@@ -1102,6 +1361,7 @@ mode: full
 content: {  }
 hidden:
   feeds_item: true
+  field_additional_references: true
   field_associated_audio_fragment: true
   field_associated_images: true
   field_attribution: true

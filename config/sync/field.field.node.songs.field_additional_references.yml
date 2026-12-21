@@ -1,0 +1,30 @@
+uuid: fcd9c1d0-262f-4537-8161-96fc432ad815
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_additional_references
+    - node.type.songs
+    - node.type.text_fragments
+id: node.songs.field_additional_references
+field_name: field_additional_references
+entity_type: node
+bundle: songs
+label: 'Additional References:'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      songs: songs
+      text_fragments: text_fragments
+    sort:
+      field: _none
+      direction: ASC
+    auto_create: false
+    auto_create_bundle: songs
+field_type: entity_reference

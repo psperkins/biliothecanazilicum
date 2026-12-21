@@ -120,6 +120,7 @@ module:
   tamper: 0
   taxonomy: 0
   text: 0
+  text_with_summary: 0
   token: 0
   token_or: 0
   trash: 0

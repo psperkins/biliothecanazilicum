@@ -4,13 +4,13 @@ status: true
 dependencies:
   module:
     - paragraphs
-    - text
+    - text_with_summary
 id: paragraph.field_body_text
 field_name: field_body_text
 entity_type: paragraph
 type: text_with_summary
 settings: {  }
-module: text
+module: text_with_summary
 locked: false
 cardinality: 1
 translatable: true

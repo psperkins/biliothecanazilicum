@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - field.field.node.text_fragments.feeds_item
+    - field.field.node.text_fragments.field_additional_references
     - field.field.node.text_fragments.field_associated_audio_fragment
     - field.field.node.text_fragments.field_associated_images
     - field.field.node.text_fragments.field_attribution
@@ -36,9 +37,23 @@ mode: default
 content:
   created:
     type: datetime_timestamp
-    weight: 13
+    weight: 14
     region: content
     settings: {  }
+    third_party_settings: {  }
+  field_additional_references:
+    type: tagify_entity_reference_autocomplete_widget
+    weight: 10
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      placeholder: ''
+      suggestions_dropdown: 1
+      show_entity_id: 0
+      show_info_label: 0
+      info_label: ''
+      parent_selection: 1
     third_party_settings: {  }
   field_associated_audio_fragment:
     type: tagify_entity_reference_autocomplete_widget
@@ -71,7 +86,7 @@ content:
     third_party_settings: {  }
   field_building_blocks:
     type: paragraphs
-    weight: 10
+    weight: 11
     region: content
     settings:
       title: Paragraph
@@ -109,7 +124,7 @@ content:
     third_party_settings: {  }
   field_notes:
     type: text_textarea
-    weight: 11
+    weight: 12
     region: content
     settings:
       rows: 5
@@ -117,7 +132,7 @@ content:
     third_party_settings: {  }
   field_old_url:
     type: string_textfield
-    weight: 18
+    weight: 19
     region: content
     settings:
       size: 60
@@ -154,19 +169,19 @@ content:
     third_party_settings: {  }
   moderation_state:
     type: moderation_state_default
-    weight: 16
+    weight: 17
     region: content
     settings: {  }
     third_party_settings: {  }
   path:
     type: path
-    weight: 14
+    weight: 15
     region: content
     settings: {  }
     third_party_settings: {  }
   status:
     type: boolean_checkbox
-    weight: 17
+    weight: 18
     region: content
     settings:
       display_label: true
@@ -181,7 +196,7 @@ content:
     third_party_settings: {  }
   uid:
     type: entity_reference_autocomplete
-    weight: 12
+    weight: 13
     region: content
     settings:
       match_operator: CONTAINS
@@ -190,7 +205,7 @@ content:
       placeholder: ''
     third_party_settings: {  }
   url_redirects:
-    weight: 15
+    weight: 16
     region: content
     settings: {  }
     third_party_settings: {  }

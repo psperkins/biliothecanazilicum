@@ -5,6 +5,7 @@ dependencies:
   config:
     - core.entity_view_mode.node.annotations_only
     - field.field.node.text_fragments.feeds_item
+    - field.field.node.text_fragments.field_additional_references
     - field.field.node.text_fragments.field_associated_audio_fragment
     - field.field.node.text_fragments.field_associated_images
     - field.field.node.text_fragments.field_attribution
@@ -45,6 +46,7 @@ content:
     region: content
 hidden:
   feeds_item: true
+  field_additional_references: true
   field_associated_audio_fragment: true
   field_associated_images: true
   field_attribution: true
