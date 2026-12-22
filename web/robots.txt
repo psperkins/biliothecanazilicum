@@ -77,4 +77,4 @@ Disallow: /index.php/user/logout
 Disallow: /index.php/media/oembed
 Disallow: /index.php/*/media/oembed
 
-Sitemap: /sitemap.xml
+Sitemap: https://cloakofnazili.org/sitemap.xml

@@ -37,6 +37,8 @@
  * @see template_preprocess_field()
  */
 #}
+{% set heading_tag = is_page_heading ? 'h1' : 'h2' %}
+{% set heading_class = create_attribute({class: ['h2']}) %}
 {%
   set field_classes = [
   'field',
@@ -65,12 +67,12 @@
   {% if multiple %}
     <div {{ attributes.addClass(field_classes) }}>
       {% for item in items %}
-        <div {{ item.attributes.addClass(field_item_classes) }}><h2>{{ item.content }}</h2></div>
+        <div {{ item.attributes.addClass(field_item_classes) }}><{{ heading_tag }}{{ is_page_heading ? heading_class }}>{{ item.content }}</{{ heading_tag }}></div>
       {% endfor %}
     </div>
   {% else %}
     {% for item in items %}
-      <div {{ attributes.addClass(field_classes) }}><h2>{{ item.content }}</h2></div>
+      <div {{ attributes.addClass(field_classes) }}><{{ heading_tag }}{{ is_page_heading ? heading_class }}>{{ item.content }}</{{ heading_tag }}></div>
     {% endfor %}
   {% endif %}
 {% else %}
@@ -81,7 +83,7 @@
       {% endif %}
 
       {% for item in items %}
-        <div {{ item.attributes.addClass(field_item_classes) }}><h2>{{ item.content }}</h2></div>
+        <div {{ item.attributes.addClass(field_item_classes) }}><{{ heading_tag }}{{ is_page_heading ? heading_class }}>{{ item.content }}</{{ heading_tag }}></div>
       {% endfor %}
 
       {% if multiple %}

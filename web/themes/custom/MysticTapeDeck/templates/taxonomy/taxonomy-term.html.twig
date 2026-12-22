@@ -25,4 +25,14 @@
  * @ingroup themeable
  */
 #}
+{# If the title isn't shown as the main heading, add a hidden one. #}
+{% if page_heading %}
+  {% set content = content|render %}
+  {% if '<h1' not in content|striptags('<h1>') %}
+    {% set content %}
+      <h1 class="visually-hidden">{{ page_heading }}</h1>
+      {{ content }}
+    {% endset %}
+  {% endif %}
+{% endif %}
 {% include "radix:taxonomy" %}

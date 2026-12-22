@@ -4,3 +4,17 @@
  * @file
  * Theme and preprocess functions for fields.
  */
+
+/**
+ * Implements hook_preprocess_HOOK() for field.html.twig.
+ *
+ * Makes the title of the page's own content its main heading. The same field
+ * stays an h2 when the content is shown inside another page.
+ */
+function MysticTapeDeck_preprocess_field(array &$variables): void {
+  if (!in_array($variables['field_name'], ['title', 'name'], TRUE)) {
+    return;
+  }
+  $variables['#cache']['contexts'][] = 'route';
+  $variables['is_page_heading'] = _mystic_tape_deck_is_page_entity($variables['element']['#object'] ?? NULL);
+}

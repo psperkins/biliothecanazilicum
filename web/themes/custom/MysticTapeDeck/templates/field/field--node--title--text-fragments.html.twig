@@ -1,11 +1,12 @@
 
 
+{% set heading_tag = is_page_heading ? 'h1' : 'h2' %}
 {% if not is_inline %}
 {% include "field.html.twig" %}
 {% else %}
-<h2{{ attributes }}>
+<{{ heading_tag }}{{ is_page_heading ? attributes.addClass('h2') : attributes }}>
 {%- for item in items -%}
 {{ item.content }}
 {%- endfor -%}
-</h2>
+</{{ heading_tag }}>
 {% endif %}

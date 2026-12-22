@@ -17,4 +17,4 @@ tags:
   og_type: collection
   og_url: '[term:url]'
   robots: 'max-image-preview:large'
-  title: '[site:name]'
+  title: '[term:name] | [site:name]'
