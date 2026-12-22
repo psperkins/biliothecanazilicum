@@ -564,7 +564,7 @@ third_party_settings:
                   padding_bottom:
                     class: _none
                   margin:
-                    class: bs-m-3
+                    class: _none
                   margin_left:
                     class: _none
                   margin_top:
@@ -845,7 +845,7 @@ third_party_settings:
               component_attributes:
                 block_attributes:
                   id: ''
-                  class: 'fs-4 fw-bold m-3 border p-2 w-100'
+                  class: 'fs-4 fw-bold my-3 border p-2'
                   style: ''
                   data: ''
                 block_title_attributes:
