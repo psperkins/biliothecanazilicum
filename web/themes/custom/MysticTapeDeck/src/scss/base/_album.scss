@@ -41,4 +41,21 @@
 
 .album__songs {
   padding: $spacer;
+  background-color: $gray-200;
+}
+
+// Song tiles are tighter than the default grid items, so four fit across.
+.album__songs {
+  .views-view-responsive-grid__item {
+    padding: $spacer * 0.75;
+    background-color: $body-bg;
+  }
+
+  .views-field-title {
+    margin-top: $spacer;
+
+    .field-content {
+      font-size: $h5-font-size;
+    }
+  }
 }
