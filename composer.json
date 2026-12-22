@@ -95,7 +95,7 @@
             "file-mapping": {
                 "[web-root]/example.gitignore": false,
                 "[web-root]/robots.txt": {
-                    "append": "assets/robots.append.txt"
+                    "append": "scaffold/robots.append.txt"
                 }
             }
         },
