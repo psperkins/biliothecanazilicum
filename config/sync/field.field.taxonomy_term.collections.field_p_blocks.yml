@@ -1,0 +1,56 @@
+uuid: 3ec1ff42-fddb-413f-950b-c2fd102a4c35
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_p_blocks
+    - paragraphs.paragraphs_type.collapsible_text
+    - taxonomy.vocabulary.collections
+  module:
+    - entity_reference_revisions
+    - paragraph_blocks
+third_party_settings:
+  paragraph_blocks:
+    status: 1
+id: taxonomy_term.collections.field_p_blocks
+field_name: field_p_blocks
+entity_type: taxonomy_term
+bundle: collections
+label: 'P Blocks'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:paragraph'
+  handler_settings:
+    target_bundles:
+      collapsible_text: collapsible_text
+    negate: 0
+    target_bundles_drag_drop:
+      bandcamp_product:
+        weight: 9
+        enabled: false
+      building_blocks:
+        weight: 10
+        enabled: false
+      collapsible_text:
+        weight: 11
+        enabled: true
+      from_library:
+        weight: 12
+        enabled: false
+      image_pull_quote:
+        weight: 13
+        enabled: false
+      large_inline_image:
+        weight: 14
+        enabled: false
+      main_body:
+        weight: 15
+        enabled: false
+      text_pull_quote:
+        weight: 16
+        enabled: false
+field_type: entity_reference_revisions

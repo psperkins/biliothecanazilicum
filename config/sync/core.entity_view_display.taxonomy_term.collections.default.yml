@@ -5,11 +5,13 @@ dependencies:
   config:
     - field.field.taxonomy_term.collections.field_image
     - field.field.taxonomy_term.collections.field_library_location
+    - field.field.taxonomy_term.collections.field_p_blocks
     - field.field.taxonomy_term.collections.field_pager_view
     - field.field.taxonomy_term.collections.layout_builder__layout
     - taxonomy.vocabulary.collections
     - views.view.taxonomy_term
   module:
+    - entity_reference_revisions
     - layout_builder
     - layout_discovery
     - views
@@ -23,7 +25,6 @@ third_party_settings:
         layout_settings:
           label: ''
           context_mapping: {  }
-          column_widths: 50-50
           custom_id: ''
           custom_classes: ''
           custom_class_choose: {  }
@@ -42,6 +43,7 @@ third_party_settings:
               region_classes: ''
               region_styles: ''
               region_data: ''
+          column_widths: 50-50
         components:
           273b2259-eb56-43a6-ab15-a1567040420d:
             uuid: 273b2259-eb56-43a6-ab15-a1567040420d
@@ -59,6 +61,23 @@ third_party_settings:
                   link: false
                 third_party_settings: {  }
             weight: 0
+            additional: {  }
+          977e760c-e330-4902-a609-3bec12be61d7:
+            uuid: 977e760c-e330-4902-a609-3bec12be61d7
+            region: first
+            configuration:
+              id: 'field_block:taxonomy_term:collections:field_p_blocks'
+              label_display: '0'
+              context_mapping:
+                entity: layout_builder.entity
+              formatter:
+                type: entity_reference_revisions_entity_view
+                label: above
+                settings:
+                  view_mode: default
+                  link: ''
+                third_party_settings: {  }
+            weight: 1
             additional: {  }
         third_party_settings: {  }
       -
@@ -326,6 +345,15 @@ content:
       link: false
     third_party_settings: {  }
     weight: -4
+    region: first
+  field_p_blocks:
+    type: entity_reference_revisions_entity_view
+    label: above
+    settings:
+      view_mode: default
+      link: ''
+    third_party_settings: {  }
+    weight: -3
     region: first
 hidden:
   description: true
