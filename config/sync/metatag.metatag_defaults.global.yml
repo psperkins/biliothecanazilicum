@@ -19,8 +19,6 @@ tags:
   robots: 'max-image-preview:large'
   title: '[current-page:title] | [site:name]'
   twitter_cards_creator: '@MysticTapeDeck'
-  twitter_cards_description: 'Maintained for the Preservation of Curious Records and Eldritch Oddities'
-  twitter_cards_image: '[node:field_image:entity:field_media_image:og_image|"https://cloakofnazili.org/sites/default/files/styles/og_image/public/2026-07/BOTSS-inside-1.jpg"]'
   twitter_cards_site: '@MysticTapeDeck'
   twitter_cards_title: '[current-page:title] | [site:name]'
   twitter_cards_type: summary_large_image

@@ -1,0 +1,10 @@
+name: 'Nazilic SEO'
+type: module
+description: 'Provides a search description token and structured data for songs and albums.'
+package: Custom
+core_version_requirement: ^11.1
+dependencies:
+  - drupal:image
+  - drupal:media
+  - drupal:node
+  - drupal:taxonomy

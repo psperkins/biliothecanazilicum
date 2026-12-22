@@ -93,11 +93,11 @@
                 "web-root": "web/"
             },
             "file-mapping": {
-                "[web-root]/example.gitignore": false
-            },
-            "allowed-packages": [
-                "drupal/drupal_cms_seo_tools"
-            ]
+                "[web-root]/example.gitignore": false,
+                "[web-root]/robots.txt": {
+                    "append": "assets/robots.append.txt"
+                }
+            }
         },
         "installer-paths": {
             "web/core": ["type:drupal-core"],

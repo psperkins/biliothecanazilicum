@@ -8,9 +8,9 @@ id: node
 label: Content
 tags:
   canonical_url: '[node:url]'
-  description: '[node:summary]'
+  description: '[node:search-description]'
   image_src: '[node:field_image:entity:field_media_image:og_image|"https://cloakofnazili.org/sites/default/files/styles/16_9_1800x1080_focal_point_webp/public/2026-07/BOTSS-inside-1.jpg?itok=YkizGxak"]'
-  og_description: '[node:content]'
+  og_description: '[node:search-description]'
   og_image: 'https://cloakofnazili.org/sites/default/files/styles/16_9_1800x1080_focal_point_webp/public/2026-07/BOTSS-inside-1.jpg?itok=YkizGxak'
   og_image_type: image/jpeg
   og_site_name: '[site:name]'

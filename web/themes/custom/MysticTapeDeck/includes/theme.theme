@@ -4,3 +4,50 @@
  * @file
  * Custom theme hooks.
  */
+
+/**
+ * Checks whether an entity is the one the current page is about.
+ */
+function _mystic_tape_deck_is_page_entity(mixed $entity): bool {
+  if (!$entity instanceof \Drupal\Core\Entity\EntityInterface) {
+    return FALSE;
+  }
+  $type = $entity->getEntityTypeId();
+  $route_match = \Drupal::routeMatch();
+  $current = $route_match->getRouteName() === "entity.$type.canonical" ? $route_match->getParameter($type) : NULL;
+  return $current instanceof \Drupal\Core\Entity\EntityInterface && $current->id() === $entity->id();
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page.html.twig.
+ *
+ * Gives pages such as "Page not found" a main heading. Content and term pages
+ * get theirs in node.html.twig and taxonomy-term.html.twig.
+ */
+function MysticTapeDeck_preprocess_page(array &$variables): void {
+  $route_match = \Drupal::routeMatch();
+  $route = $route_match->getRouteObject();
+  if ($route && !in_array($route_match->getRouteName(), ['entity.node.canonical', 'entity.taxonomy_term.canonical'], TRUE)) {
+    $variables['page_heading'] = \Drupal::service('title_resolver')->getTitle(\Drupal::request(), $route);
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for node.html.twig.
+ */
+function MysticTapeDeck_preprocess_node(array &$variables): void {
+  if ($variables['view_mode'] === 'full') {
+    $variables['#cache']['contexts'][] = 'route';
+    $variables['page_heading'] = _mystic_tape_deck_is_page_entity($variables['node']) ? $variables['node']->label() : NULL;
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for taxonomy-term.html.twig.
+ */
+function MysticTapeDeck_preprocess_taxonomy_term(array &$variables): void {
+  if ($variables['view_mode'] === 'full') {
+    $variables['#cache']['contexts'][] = 'route';
+    $variables['page_heading'] = _mystic_tape_deck_is_page_entity($variables['term']) ? $variables['term']->label() : NULL;
+  }
+}
