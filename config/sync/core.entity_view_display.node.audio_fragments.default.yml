@@ -323,7 +323,6 @@ third_party_settings:
         layout_settings:
           label: ''
           context_mapping: {  }
-          column_widths: 67-33
           custom_id: ''
           custom_classes: ''
           custom_class_choose: {  }
@@ -342,6 +341,7 @@ third_party_settings:
               region_classes: ''
               region_styles: ''
               region_data: ''
+          column_widths: 67-33
         components:
           fb33fc2b-56b9-46a4-827b-eda8415a6e7f:
             uuid: fb33fc2b-56b9-46a4-827b-eda8415a6e7f
@@ -389,7 +389,7 @@ third_party_settings:
               component_attributes:
                 block_attributes:
                   id: ''
-                  class: pe-3
+                  class: ''
                   style: ''
                   data: ''
                 block_title_attributes:
@@ -512,7 +512,6 @@ third_party_settings:
         layout_settings:
           label: ''
           context_mapping: {  }
-          column_widths: 67-33
           custom_id: ''
           custom_classes: ''
           custom_class_choose: {  }
@@ -531,6 +530,7 @@ third_party_settings:
               region_classes: ''
               region_styles: ''
               region_data: ''
+          column_widths: 67-33
         components: {  }
         third_party_settings: {  }
       -

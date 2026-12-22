@@ -1,0 +1,45 @@
+// Layout Builder column sections.
+// -----------------------------------------------------------------------------
+// The section owns the space between columns. Don't add horizontal margin or
+// padding classes to blocks in Layout Builder to make a gutter: once the
+// columns stack, those blocks no longer line up with their neighbours. Padding
+// is only for blocks with a visible background or border.
+$layout-column-gap: $spacer * 1.5;
+
+// Column widths by the suffix Layout Builder adds to the section class.
+$layout-column-widths: (
+  "twocol": (
+    "50-50": 1fr 1fr,
+    "33-67": 1fr 2fr,
+    "67-33": 2fr 1fr,
+    "25-75": 1fr 3fr,
+    "75-25": 3fr 1fr,
+  ),
+  "threecol": (
+    "25-50-25": 1fr 2fr 1fr,
+    "33-34-33": 1fr 1fr 1fr,
+    "25-25-50": 1fr 1fr 2fr,
+    "50-25-25": 2fr 1fr 1fr,
+  ),
+);
+
+@each $layout, $widths in $layout-column-widths {
+  .layout--#{$layout}-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $layout-column-gap;
+
+    // Let wide content shrink instead of stretching its column.
+    > .layout__region {
+      min-width: 0;
+    }
+  }
+
+  @include media-breakpoint-up(md) {
+    @each $name, $columns in $widths {
+      .layout--#{$layout}-section--#{$name} {
+        grid-template-columns: $columns;
+      }
+    }
+  }
+}
