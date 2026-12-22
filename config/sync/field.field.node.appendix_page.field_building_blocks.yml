@@ -7,6 +7,7 @@ dependencies:
     - node.type.appendix_page
     - paragraphs.paragraphs_type.bandcamp_product
     - paragraphs.paragraphs_type.building_blocks
+    - paragraphs.paragraphs_type.collapsible_text
     - paragraphs.paragraphs_type.from_library
     - paragraphs.paragraphs_type.image_pull_quote
     - paragraphs.paragraphs_type.large_inline_image
@@ -37,6 +38,7 @@ settings:
       large_inline_image: large_inline_image
       main_body: main_body
       from_library: from_library
+      collapsible_text: collapsible_text
     negate: 0
     target_bundles_drag_drop:
       bandcamp_product:
@@ -44,6 +46,9 @@ settings:
         enabled: true
       building_blocks:
         weight: 6
+        enabled: true
+      collapsible_text:
+        weight: 9
         enabled: true
       from_library:
         weight: 10

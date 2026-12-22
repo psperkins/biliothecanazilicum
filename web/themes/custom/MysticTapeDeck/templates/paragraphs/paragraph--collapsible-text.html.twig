@@ -1,0 +1,38 @@
+{#
+/**
+ * @file
+ * Theme override for the Collapsible text paragraph.
+ *
+ * Renders a one-item Bootstrap accordion. It is closed in the markup, and
+ * _responsive-accordion.js opens it from the md breakpoint up.
+ *
+ * Available variables:
+ * - paragraph: Full paragraph entity.
+ * - content: All paragraph items.
+ * - attributes: HTML attributes for the containing element.
+ *
+ * @see template_preprocess_paragraph()
+ */
+#}
+{%
+  set classes = [
+    'paragraph',
+    'paragraph--type--' ~ paragraph.bundle|clean_class,
+    view_mode ? 'paragraph--view-mode--' ~ view_mode|clean_class,
+    not paragraph.isPublished() ? 'paragraph--unpublished',
+    'mb-3',
+  ]
+%}
+<div{{ attributes.addClass(classes).setAttribute('data-accordion-open-md', true) }}>
+  {{ include('radix:accordion', {
+    id: 'collapsible-' ~ paragraph.uuid.value,
+    items: [
+      {
+        title: paragraph.field_heading.value,
+        title_tag: 'h3',
+        content: content.field_body_text,
+        stay_open: true,
+      },
+    ],
+  }, with_context = false) }}
+</div>
