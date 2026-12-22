@@ -6,6 +6,7 @@ dependencies:
     - field.storage.node.field_building_blocks
     - node.type.text_fragments
     - paragraphs.paragraphs_type.building_blocks
+    - paragraphs.paragraphs_type.collapsible_text
     - paragraphs.paragraphs_type.main_body
   module:
     - entity_reference_revisions
@@ -29,10 +30,14 @@ settings:
     target_bundles:
       building_blocks: building_blocks
       main_body: main_body
+      collapsible_text: collapsible_text
     negate: 0
     target_bundles_drag_drop:
       building_blocks:
         weight: 6
+        enabled: true
+      collapsible_text:
+        weight: 9
         enabled: true
       image_pull_quote:
         weight: 7

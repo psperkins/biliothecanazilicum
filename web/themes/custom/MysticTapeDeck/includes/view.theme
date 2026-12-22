@@ -4,3 +4,41 @@
  * @file
  * Theme and preprocess functions for views.
  */
+
+/**
+ * Implements hook_preprocess_HOOK() for views-view-grid-responsive.html.twig.
+ *
+ * Builds the album header for the Vessels block, which lists songs grouped by
+ * album. Every field that comes from the album (the field_vessel relationship)
+ * and is excluded from display goes in the header, using its label from the
+ * view. New album details can be added in the Views UI without code changes.
+ */
+function MysticTapeDeck_preprocess_views_view_grid_responsive(array &$variables): void {
+  $view = $variables['view'];
+  if ($view->id() !== 'taxonomy_term' || $view->current_display !== 'block_3' || empty($variables['rows'])) {
+    return;
+  }
+
+  // Album fields are the same on every song in the group, so read the first.
+  $index = array_key_first($variables['rows']);
+  $render = static fn (string $id) => isset($view->field[$id]) ? $view->style_plugin->getField($index, $id) : NULL;
+
+  $album = [
+    'name' => $render('field_vessel'),
+    'cover' => $render('field_image_1'),
+    'description' => $render('description__value'),
+    'song_count' => count($variables['rows']),
+    'details' => [],
+  ];
+  foreach ($view->field as $id => $field) {
+    $is_album_field = ($field->options['relationship'] ?? '') === 'field_vessel' && !empty($field->options['exclude']);
+    if (!$is_album_field || in_array($id, ['field_image_1', 'description__value'], TRUE)) {
+      continue;
+    }
+    $value = $render($id);
+    if (trim(strip_tags((string) $value, '<img>')) !== '') {
+      $album['details'][] = ['label' => $field->label(), 'value' => $value];
+    }
+  }
+  $variables['album'] = $album;
+}

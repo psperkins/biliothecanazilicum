@@ -1,0 +1,60 @@
+{#
+/**
+ * @file
+ * Theme override for the Vessels block: songs grouped by album.
+ *
+ * Views renders this template once per album, so new albums get the same
+ * layout automatically.
+ *
+ * Available variables:
+ * - album: Details for the header.
+ *   - name: The linked album name.
+ *   - cover: The album cover.
+ *   - description: A short introduction.
+ *   - details: Other album fields, each with a label and a value.
+ *   - song_count: How many songs are listed.
+ * - items: The songs, each with its content.
+ * - options: The grid settings from the view.
+ * - attributes: HTML attributes for the grid.
+ *
+ * @see MysticTapeDeck_preprocess_views_view_grid_responsive()
+ */
+#}
+{{ attach_library('views/views.responsive-grid') }}
+{%
+  set grid_styles = [
+    '--views-responsive-grid--column-count:' ~ options.columns ~ ';',
+    '--views-responsive-grid--cell-min-width:' ~ options.cell_min_width ~ 'px;',
+    '--views-responsive-grid--layout-gap:' ~ options.grid_gutter ~ 'px;',
+  ]
+%}
+<section class="album">
+  <header class="album__header">
+    {% if album.cover|render|striptags('<img>')|trim %}
+      <div class="album__cover">{{ album.cover }}</div>
+    {% endif %}
+    <div class="album__info">
+      <h3 class="album__title">{{ album.name }}</h3>
+      <ul class="album__details">
+        {% for detail in album.details %}
+          <li>{% if detail.label %}{{ detail.label }}: {% endif %}{{ detail.value }}</li>
+        {% endfor %}
+        <li>{{ album.song_count == 1 ? '1 song'|t : '@count songs'|t({'@count': album.song_count}) }}</li>
+      </ul>
+      {% if album.description|render|striptags|trim %}
+        <p class="album__description">{{ album.description }}</p>
+      {% endif %}
+    </div>
+  </header>
+  <div class="album__songs">
+    <div{{ attributes.addClass('views-view-responsive-grid', 'views-view-responsive-grid--' ~ options.alignment).setAttribute('style', grid_styles|join) }}>
+      {% for item in items %}
+        <div class="views-view-responsive-grid__item">
+          <div class="views-view-responsive-grid__item-inner">
+            {{- item.content -}}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>

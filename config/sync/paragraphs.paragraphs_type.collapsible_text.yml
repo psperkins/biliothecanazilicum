@@ -1,0 +1,10 @@
+uuid: 069e5028-9a9f-4339-a588-6b980d076770
+langcode: en
+status: true
+dependencies: {  }
+id: collapsible_text
+label: 'Collapsible text'
+icon_uuid: null
+icon_default: null
+description: 'A heading that expands and collapses the text beneath it. Closed on phones, open on larger screens.'
+behavior_plugins: {  }

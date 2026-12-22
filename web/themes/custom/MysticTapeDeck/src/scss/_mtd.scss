@@ -63,3 +63,15 @@ a.navbar-brand {
     padding-inline: $spacer;
   }
 }
+
+// Collapsible text paragraphs are open on wide screens. This covers the moment
+// before _responsive-accordion.js takes over.
+[data-accordion-open-md] .accordion-collapse {
+  @include media-breakpoint-up(md) {
+    display: block;
+  }
+}
+
+.paragraph--type--collapsible-text .accordion-body > :last-child > :last-child {
+  margin-bottom: 0;
+}

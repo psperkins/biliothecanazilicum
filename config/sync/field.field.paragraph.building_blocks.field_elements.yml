@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.storage.paragraph.field_elements
     - paragraphs.paragraphs_type.building_blocks
+    - paragraphs.paragraphs_type.collapsible_text
     - paragraphs.paragraphs_type.image_pull_quote
     - paragraphs.paragraphs_type.large_inline_image
     - paragraphs.paragraphs_type.main_body
@@ -33,11 +34,15 @@ settings:
       text_pull_quote: text_pull_quote
       image_pull_quote: image_pull_quote
       large_inline_image: large_inline_image
+      collapsible_text: collapsible_text
     negate: 0
     target_bundles_drag_drop:
       building_blocks:
         weight: -11
         enabled: false
+      collapsible_text:
+        weight: -10
+        enabled: true
       image_pull_quote:
         weight: -8
         enabled: true

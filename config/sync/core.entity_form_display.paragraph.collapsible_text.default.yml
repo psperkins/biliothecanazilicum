@@ -1,0 +1,44 @@
+uuid: ded75e61-d43d-4520-940f-5ff3b5d6772b
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.paragraph.collapsible_text.field_body_text
+    - field.field.paragraph.collapsible_text.field_heading
+    - paragraphs.paragraphs_type.collapsible_text
+  module:
+    - text_with_summary
+id: paragraph.collapsible_text.default
+targetEntityType: paragraph
+bundle: collapsible_text
+mode: default
+content:
+  admin_title:
+    type: string_textfield
+    weight: -10
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_body_text:
+    type: text_textarea_with_summary
+    weight: 1
+    region: content
+    settings:
+      rows: 12
+      summary_rows: 3
+      placeholder: ''
+      show_summary: false
+    third_party_settings: {  }
+  field_heading:
+    type: string_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden:
+  created: true
+  status: true
