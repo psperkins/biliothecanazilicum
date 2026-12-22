@@ -1,0 +1,44 @@
+// Albums on a collection page: one box that holds the album's details and its
+// songs. See views-view-grid-responsive--taxonomy-term--block-3.html.twig.
+.album {
+  margin-bottom: $spacer * 3;
+  overflow: hidden;
+  border: $border-width solid $border-color;
+  border-radius: $border-radius-lg;
+}
+
+.album__header {
+  display: flex;
+  flex-direction: column;
+  gap: $spacer * 1.5;
+  padding: $spacer * 1.5;
+  background-color: $light;
+  border-bottom: $border-width solid $border-color;
+
+  @include media-breakpoint-up(sm) {
+    flex-direction: row;
+  }
+}
+
+.album__cover {
+  flex: 0 0 auto;
+  width: 180px;
+}
+
+.album__info > :last-child {
+  margin-bottom: 0;
+}
+
+.album__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 $spacer * 1.5;
+  padding: 0;
+  margin-bottom: $spacer;
+  color: $secondary;
+  list-style: none;
+}
+
+.album__songs {
+  padding: $spacer;
+}
