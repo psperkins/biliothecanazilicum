@@ -56,6 +56,35 @@ python3 canon_sync.py retract X.md     # take an ingested manuscript out of the 
 
 Clearing a file does not remove it from the workspace, and `--rebuild` re-adds it from the stored text. To change a manuscript later, put a file with the same name in `canon/` and sync, which replaces it. To remove one, use `retract`. A renamed file counts as a new manuscript, so retract the old name.
 
+## Editing the annotations
+
+`annotations.py` helps edit the scholarly annotations in batches: it scores them for the sentence patterns that read as LLM writing, exports them as Markdown, drafts rewrites in the Marginalia voice, and writes the ones you approve to a CSV. It never changes the site.
+
+```bash
+python3 annotations.py score                    # score every annotation, worst songs first
+python3 annotations.py export "Song title"      # one file per song in source/drafts (--all for every song)
+python3 annotations.py rewrite song-title       # draft rewrites for annotations with 2 or more tells
+python3 annotations.py rewrite song-title 3 7   # only these; --redo replaces unapproved rewrites
+python3 annotations.py csv                      # approved changes to source/ledger/annotations.csv
+```
+
+- Each annotation is a section. The rewrite is the live text and the original sits below it in a folded callout. Edit the text, then tick **Approved**. To reject a rewrite, copy the original back.
+- Leave the `%% annotation … %%` line alone: it ties the text to its page.
+- Only ticked annotations that differ from the site reach the CSV. Any that were edited on the site after the export are left out and listed.
+- `check:` lines point at things to look at, such as a missing name or a changed quotation. They catch slips, not changes of meaning, so read each rewrite against its original.
+- Rewrites run in the AnythingLLM workspace `the-editor` (set `ANNOTATION_WORKSPACE` in `.env` to change it) with `prompts/annotation-rewrite-prompt.txt`, which you can edit freely.
+- `/read song-title.md [3]` reviews one annotation as usual.
+- **Don't `/promote` or `/publish` these files.** Publishing would add them to the workspace as manuscripts, next to the annotations already synced from the site.
+
+**Importing.** The site's "Annotation updates" feed type takes the CSV. It matches on UUID, changes only the annotation text, never creates or deletes anything, and saves each update as a new revision.
+
+1. Try it locally first: go to `/feed/add/annotation_updates`, upload `source/ledger/annotations.csv`, and choose **Save and import**. The message should give the number of approved annotations.
+2. Check a few annotations, then back up the production database and do the same there.
+3. Run `python3 canon_sync.py` so the Librarian has the new text.
+4. Move the finished song file out of `source/drafts`.
+
+To undo an update, revert the annotation on its **Revisions** tab.
+
 ## Driving the archive from AnythingLLM
 
 `anythingllm-skill/canon-archive/` is a custom agent skill that lets the Librarian work the archive for you. It can create drafts, revise them, promote files from drafts to pending, publish them from pending into canon (publishing runs `canon_sync.py`), open a file in Obsidian, list each stage, read a file, and recall any published canon entry by title. Every action is added to `source/ledger/ingest.log`, next to the script's own ingested and cleared entries.

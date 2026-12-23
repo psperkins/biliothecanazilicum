@@ -130,6 +130,11 @@ const LEVELS = ["fix", "consider", "polish", "praise"];
 const VERDICTS = ["ready", "nearly ready", "needs work"];
 const REMARK_BLOCK = /\n\n> \[!editor(?:\|[^\]\n]*)?\][^\n]*(?:\n>[^\n]*)*/g;
 const stripRemarks = (body) => body.replace(REMARK_BLOCK, "");
+// Files from annotations.py also carry an id line, an Approved checkbox and the original text in a
+// callout. The reviewer should see only the annotation; the file keeps all of it.
+const forReview = (body) => stripRemarks(body)
+  .replace(/\n*^> \[!quote\]- Original[^\n]*(?:\n>[^\n]*)*/gm, "")
+  .replace(/^%% annotation [^\n]*%%\s*$/gm, "").replace(/^- \[[ xX]\] Approved[^\n]*$/gm, "");
 const norm = (t) => String(t).toLowerCase().replace(/[‘’`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[*_]/g, "").replace(/\s+/g, " ").trim();
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -439,7 +444,7 @@ module.exports.runtime = {
           // Recorded so a following /revise without a section goes to this section, not the whole file.
           ledger("read", `${hit.stage}/${hit.name}`, `section ${found.index + 1} "${s.heading.replace(/^#+\s*/, "")}"`);
           say(`read section ${found.index + 1} of ${hit.stage}/${hit.name}`);
-          if (askedNothingElse) pendingReview = { hit, section: String(found.index + 1), text: `${s.heading}\n${stripRemarks(s.body).trim()}` };
+          if (askedNothingElse) pendingReview = { hit, section: String(found.index + 1), text: `${s.heading}\n${forReview(s.body).trim()}` };
           else return `${hit.stage}/${hit.name}, section ${found.index + 1} of ${sections.length} ` +
             `(${words(s.body)} words). This is only that section, word for word; work on it alone.` +
             `\n\n${s.heading}\n${stripRemarks(s.body).trim()}`;
@@ -449,7 +454,7 @@ module.exports.runtime = {
             `work on whole. Do not write, quote, summarise or editorialise any of it. Reply only with this list of its sections ` +
             `and ask the user which one to read, e.g. "/read ${hit.name} section 1 …":\n${outline(sections)}`;
         }
-        if (!pendingReview && askedNothingElse) pendingReview = { hit, section: null, text: stripRemarks(content) };
+        if (!pendingReview && askedNothingElse) pendingReview = { hit, section: null, text: forReview(content) };
         else if (!pendingReview) return `${hit.stage}/${hit.name}:\n\n${content}`;
       }
 

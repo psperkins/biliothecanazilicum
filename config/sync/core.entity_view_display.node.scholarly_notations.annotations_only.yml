@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - core.entity_view_mode.node.annotations_only
+    - field.field.node.scholarly_notations.feeds_item
     - field.field.node.scholarly_notations.field_attach_to
     - field.field.node.scholarly_notations.field_notes
     - field.field.node.scholarly_notations.field_sd_breadcrumb_automatic
@@ -32,6 +33,7 @@ content:
     weight: 100
     region: content
 hidden:
+  feeds_item: true
   field_attach_to: true
   field_sd_breadcrumb_automatic: true
   field_sd_breadcrumb_disabled: true
