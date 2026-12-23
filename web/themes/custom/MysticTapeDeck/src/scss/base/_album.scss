@@ -2,6 +2,7 @@
 // songs. See views-view-grid-responsive--taxonomy-term--block-3.html.twig.
 .album {
   margin-bottom: $spacer * 3;
+  scroll-margin-top: $spacer;
   overflow: hidden;
   border: $border-width solid $border-color;
   border-radius: $border-radius-lg;

@@ -23,8 +23,11 @@ function MysticTapeDeck_preprocess_views_view_grid_responsive(array &$variables)
   $index = array_key_first($variables['rows']);
   $render = static fn (string $id) => isset($view->field[$id]) ? $view->style_plugin->getField($index, $id) : NULL;
 
+  $name = $render('field_vessel');
   $album = [
-    'name' => $render('field_vessel'),
+    // Lets links go straight to an album, such as #of-the-morning-star.
+    'id' => \Drupal\Component\Utility\Html::getId(trim(\Drupal\Component\Utility\Html::decodeEntities(strip_tags((string) $name)))),
+    'name' => $name,
     'cover' => $render('field_image_1'),
     'description' => $render('description__value'),
     'song_count' => count($variables['rows']),

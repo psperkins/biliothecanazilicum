@@ -8,6 +8,7 @@
  *
  * Available variables:
  * - album: Details for the header.
+ *   - id: The anchor for linking to the album, made from its name.
  *   - name: The linked album name.
  *   - cover: The album cover.
  *   - description: A short introduction.
@@ -28,7 +29,7 @@
     '--views-responsive-grid--layout-gap:' ~ options.grid_gutter ~ 'px;',
   ]
 %}
-<section class="album">
+<section{{ album.id ? create_attribute({id: album.id}) }} class="album">
   <header class="album__header">
     {% if album.cover|render|striptags('<img>')|trim %}
       <div class="album__cover">{{ album.cover }}</div>
