@@ -1,0 +1,67 @@
+uuid: ad57bddb-cc8e-4ce8-9545-069fb64ff539
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.scholarly_notations.field_notes
+    - node.type.scholarly_notations
+  module:
+    - node
+label: 'Annotation updates'
+id: annotation_updates
+description: 'Updates the text of existing scholarly annotations from the CSV written by tools/canon-sync/annotations.py. Never creates or deletes annotations.'
+help: 'Upload source/ledger/annotations.csv. Annotations are matched on UUID, and each update is saved as a new revision.'
+import_period: -1
+import_period_per_feed: false
+fetcher: upload
+fetcher_configuration:
+  allowed_extensions: csv
+  directory: 'public://feeds'
+parser: csv
+parser_configuration:
+  delimiter: ','
+  no_headers: false
+  line_limit: 100
+processor: 'entity:node'
+processor_configuration:
+  values:
+    type: scholarly_notations
+  langcode: en
+  insert_new: 0
+  update_existing: 2
+  update_non_existent: _keep
+  skip_hash_check: true
+  skip_validation: false
+  skip_validation_types: {  }
+  authorize: true
+  revision: true
+  expire: -1
+  owner_feed_author: false
+  owner_id: 0
+custom_sources:
+  uuid:
+    value: uuid
+    label: uuid
+    machine_name: uuid
+    type: csv
+  field_notes:
+    value: field_notes
+    label: field_notes
+    machine_name: field_notes
+    type: csv
+mappings:
+  -
+    target: uuid
+    map:
+      value: uuid
+    settings:
+      language: null
+    unique:
+      value: true
+  -
+    target: field_notes
+    map:
+      value: field_notes
+    settings:
+      language: null
+      format: content_format

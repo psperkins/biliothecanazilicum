@@ -3,6 +3,7 @@ langcode: en
 status: true
 dependencies:
   config:
+    - field.field.node.scholarly_notations.feeds_item
     - field.field.node.scholarly_notations.field_attach_to
     - field.field.node.scholarly_notations.field_notes
     - field.field.node.scholarly_notations.field_sd_breadcrumb_automatic
@@ -91,6 +92,7 @@ content:
     settings: {  }
     third_party_settings: {  }
 hidden:
+  feeds_item: true
   field_sd_breadcrumb_automatic: true
   field_sd_breadcrumb_disabled: true
   field_sd_breadcrumb_mode: true
