@@ -43,6 +43,17 @@ blockquote {
   background: rgba(0,0,0,0.4);
 }
 
+.image-figure {
+  margin-bottom: 1rem;
+}
+
+.image-figure__caption {
+  margin-top: .5rem;
+  color: $secondary;
+  font-size: .875rem;
+  font-style: italic;
+}
+
 /* Hide mobile menu toggle and container */
 .navbar-toggler,
 #main-menu,
