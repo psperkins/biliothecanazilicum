@@ -5,16 +5,74 @@
  * Theme and preprocess functions for fields.
  */
 
+use Drupal\Component\Utility\Html;
+use Drupal\media\MediaInterface;
+
 /**
  * Implements hook_preprocess_HOOK() for field.html.twig.
  *
  * Makes the title of the page's own content its main heading. The same field
  * stays an h2 when the content is shown inside another page.
+ *
+ * Also adds captions to images shown with the ImageLightbox formatter.
  */
 function MysticTapeDeck_preprocess_field(array &$variables): void {
+  if (($variables['element']['#formatter'] ?? '') === 'mediaimagelightbox') {
+    _mystic_tape_deck_add_image_captions($variables);
+  }
   if (!in_array($variables['field_name'], ['title', 'name'], TRUE)) {
     return;
   }
   $variables['#cache']['contexts'][] = 'route';
   $variables['is_page_heading'] = _mystic_tape_deck_is_page_entity($variables['element']['#object'] ?? NULL);
+}
+
+/**
+ * Puts each lightbox image in a figure, with its caption below it.
+ *
+ * The lightbox is given the same caption, so the two always match.
+ */
+function _mystic_tape_deck_add_image_captions(array &$variables): void {
+  $references = $variables['element']['#items'];
+  foreach ($variables['items'] as $delta => &$item) {
+    $media = $references->get($delta)?->entity;
+    if (!$media instanceof MediaInterface) {
+      continue;
+    }
+    $caption = _mystic_tape_deck_image_caption($media);
+    $image = $item['content'];
+    if ($caption !== '') {
+      $image['#link_attributes']['data-ilb2-caption'] = $caption;
+    }
+    $item['content'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'figure',
+      '#attributes' => ['class' => ['image-figure']],
+      // The formatter leaves this out, so caption edits would not show up.
+      '#cache' => ['tags' => $media->getCacheTags()],
+      'image' => $image,
+    ];
+    if ($caption !== '') {
+      $item['content']['caption'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'figcaption',
+        '#attributes' => ['class' => ['image-figure__caption']],
+        'text' => ['#plain_text' => $caption],
+      ];
+    }
+  }
+}
+
+/**
+ * Returns an image's Attribution as plain text, or its alt text if it has none.
+ */
+function _mystic_tape_deck_image_caption(MediaInterface $media): string {
+  $caption = '';
+  if ($media->hasField('field_attribution')) {
+    $caption = trim(Html::decodeEntities(strip_tags((string) $media->get('field_attribution')->value)));
+  }
+  if ($caption === '' && $media->hasField('field_media_image')) {
+    $caption = trim((string) $media->get('field_media_image')->alt);
+  }
+  return $caption;
 }
