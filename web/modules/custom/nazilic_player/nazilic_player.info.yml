@@ -1,0 +1,10 @@
+name: 'Nazilic Player'
+type: module
+description: 'Plays self-hosted songs with a waveform, and counts plays.'
+package: Custom
+core_version_requirement: ^11.1
+dependencies:
+  - drupal:file
+  - drupal:image
+  - drupal:media
+  - drupal:node

@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.field.node.songs.field_addendums
     - field.field.node.songs.field_additional_references
+    - field.field.node.songs.field_audio
     - field.field.node.songs.field_bandcamp_product
     - field.field.node.songs.field_collection
     - field.field.node.songs.field_image
@@ -17,6 +18,7 @@ dependencies:
     - field.field.node.songs.field_sd_breadcrumb_mode
     - field.field.node.songs.field_sd_breadcrumb_segments
     - field.field.node.songs.field_song_number
+    - field.field.node.songs.field_soundcloud_plays
     - field.field.node.songs.field_soundcloud_track
     - field.field.node.songs.field_vessel
     - node.type.songs
@@ -130,7 +132,9 @@ content:
     weight: 100
     region: content
 hidden:
+  field_audio: true
   field_sd_breadcrumb_automatic: true
   field_sd_breadcrumb_disabled: true
   field_sd_breadcrumb_mode: true
   field_sd_breadcrumb_segments: true
+  field_soundcloud_plays: true

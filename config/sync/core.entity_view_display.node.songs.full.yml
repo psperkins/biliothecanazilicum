@@ -6,6 +6,7 @@ dependencies:
     - core.entity_view_mode.node.full
     - field.field.node.songs.field_addendums
     - field.field.node.songs.field_additional_references
+    - field.field.node.songs.field_audio
     - field.field.node.songs.field_bandcamp_product
     - field.field.node.songs.field_collection
     - field.field.node.songs.field_image
@@ -18,6 +19,7 @@ dependencies:
     - field.field.node.songs.field_sd_breadcrumb_mode
     - field.field.node.songs.field_sd_breadcrumb_segments
     - field.field.node.songs.field_song_number
+    - field.field.node.songs.field_soundcloud_plays
     - field.field.node.songs.field_soundcloud_track
     - field.field.node.songs.field_vessel
     - node.type.songs
@@ -64,6 +66,21 @@ third_party_settings:
                   link: false
                 third_party_settings: {  }
             weight: 2
+            additional: {  }
+          5046d72c-26c1-4549-ae6d-567fa54568c4:
+            uuid: 5046d72c-26c1-4549-ae6d-567fa54568c4
+            region: content
+            configuration:
+              id: 'field_block:node:songs:field_audio'
+              label_display: '0'
+              context_mapping:
+                entity: layout_builder.entity
+              formatter:
+                type: nazilic_player
+                label: hidden
+                settings: {  }
+                third_party_settings: {  }
+            weight: 3
             additional: {  }
         third_party_settings: {  }
       -
@@ -1211,6 +1228,7 @@ content: {  }
 hidden:
   field_addendums: true
   field_additional_references: true
+  field_audio: true
   field_bandcamp_product: true
   field_collection: true
   field_image: true
@@ -1223,6 +1241,7 @@ hidden:
   field_sd_breadcrumb_mode: true
   field_sd_breadcrumb_segments: true
   field_song_number: true
+  field_soundcloud_plays: true
   field_soundcloud_track: true
   field_vessel: true
   links: true

@@ -1,0 +1,33 @@
+<?php
+
+/**
+ * @file
+ * Install functions for Nazilic Player.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function nazilic_player_schema(): array {
+  return [
+    'nazilic_player_plays' => [
+      'description' => 'Plays counted on this site, one row per song.',
+      'fields' => [
+        'nid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'plays' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['nid'],
+    ],
+    'nazilic_player_waveform' => [
+      'description' => 'Waveform outlines, one row per audio file.',
+      'fields' => [
+        'fid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'duration' => ['type' => 'float', 'size' => 'big', 'not null' => TRUE],
+        'peaks' => ['type' => 'text', 'size' => 'medium', 'not null' => TRUE],
+      ],
+      'primary key' => ['fid'],
+    ],
+  ];
+}

@@ -1,0 +1,105 @@
+/**
+ * Song player.
+ */
+.nazilic-player {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 26rem;
+  /* Matches $layout-column-gap, the theme's space between columns. */
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  isolation: isolate;
+  color: #fff;
+  background: #1b1614;
+}
+
+.nazilic-player [hidden] {
+  display: none;
+}
+
+.nazilic-player__background {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Darkens the image behind the text and waveform so both stay readable. */
+.nazilic-player::before {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  inset: 0;
+  background: linear-gradient(rgb(0 0 0 / 65%), rgb(0 0 0 / 10%) 40%, rgb(0 0 0 / 80%));
+}
+
+.nazilic-player__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.nazilic-player__toggle {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  padding: 0.9rem;
+  color: #1b1614;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.nazilic-player__toggle:focus-visible,
+.nazilic-player__waveform:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.nazilic-player__toggle svg {
+  display: block;
+  fill: currentcolor;
+}
+
+.nazilic-player:not(.is-playing) .nazilic-player__icon-pause,
+.nazilic-player.is-playing .nazilic-player__icon-play {
+  display: none;
+}
+
+.nazilic-player__names {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  text-shadow: 0 1px 4px #000;
+}
+
+.nazilic-player__title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.nazilic-player__waveform {
+  height: 96px;
+  cursor: pointer;
+}
+
+.nazilic-player__audio {
+  width: 100%;
+}
+
+.nazilic-player__status {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 1.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}

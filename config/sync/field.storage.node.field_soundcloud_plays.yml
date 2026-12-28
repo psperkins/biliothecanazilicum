@@ -1,0 +1,20 @@
+uuid: 2f438488-8a0e-4643-969c-d58ae8abe5c2
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_soundcloud_plays
+field_name: field_soundcloud_plays
+entity_type: node
+type: integer
+settings:
+  unsigned: true
+  size: normal
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false
