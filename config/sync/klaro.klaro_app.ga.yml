@@ -1,6 +1,6 @@
 uuid: 86b9c9c6-7632-46ac-ba72-47f43ab7cd29
 langcode: en
-status: false
+status: true
 dependencies: {  }
 _core:
   default_config_hash: mtHeuWVbubnMes-4rhJlAepwGRtO7rE3jXdl6QwnojI
@@ -31,6 +31,7 @@ contextual_consent_text: null
 info_url: 'https://marketingplatform.google.com/intl/de/about/analytics/'
 privacy_policy_url: 'https://policies.google.com/privacy'
 javascripts:
+  - googletagmanager.com/gtag/js
   - analytics.js
 callback_code: ''
 on_init: ''

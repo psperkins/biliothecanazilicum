@@ -1,5 +1,5 @@
 langcode: en
-dialog_mode: silent
+dialog_mode: manager
 auto_decorate_final_html: true
 auto_decorate_js_alter: true
 auto_decorate_page_attachments: true
@@ -9,8 +9,8 @@ block_unknown: false
 log_unknown_resources: false
 block_unknown_label: 'Unknown services'
 block_unknown_description: 'Allow loading of unknown external resources'
-show_toggle_button: false
-show_close_button: false
+show_toggle_button: true
+show_close_button: true
 deletable_cookie_domains: {  }
 exclude_urls: {  }
 disable_urls: {  }
@@ -22,14 +22,14 @@ show_notice_title: false
 library:
   element_id: klaro
   storage_method: cookie
-  cookie_name: klaro
+  cookie_name: TheCloak
   cookie_expires_after_days: 180
   cookie_domain: ''
   group_by_purpose: true
-  accept_all: false
+  accept_all: true
   hide_decline_all: false
   hide_learn_more: false
-  learn_more_as_button: false
+  learn_more_as_button: true
   additional_class: ''
   disable_powered_by: false
   html_texts: false
