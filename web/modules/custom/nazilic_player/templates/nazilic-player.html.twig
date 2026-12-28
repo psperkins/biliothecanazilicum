@@ -1,0 +1,50 @@
+{#
+/**
+ * @file
+ * The song player.
+ *
+ * Without JavaScript, visitors get the browser's own audio controls.
+ * To change this in the theme, copy it to the theme's templates folder.
+ *
+ * Available variables:
+ * - title: The song's title.
+ * - album: The album's name, if any.
+ * - audio_url, mime_type: The audio file.
+ * - background_url: The background image, if any.
+ * - links: Buttons to show, each with a url and title.
+ * - settings: Data for the script.
+ */
+#}
+<section class="nazilic-player" aria-label="{{ 'Player: @title'|t({'@title': title}) }}" data-nazilic-player="{{ settings|json_encode }}">
+  {% if background_url %}
+    <img class="nazilic-player__background" src="{{ background_url }}" alt="">
+  {% endif %}
+  <div class="nazilic-player__top">
+    <button type="button" class="nazilic-player__toggle" aria-label="{{ 'Play'|t }}" hidden>
+      <svg class="nazilic-player__icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="nazilic-player__icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+    </button>
+    <div class="nazilic-player__names">
+      <span class="nazilic-player__title">{{ title }}</span>
+      {% if album %}<span class="nazilic-player__album">{{ album }}</span>{% endif %}
+    </div>
+    {% if links %}
+      <div class="nazilic-player__links">
+        {% for link in links %}
+          <a class="btn btn-primary" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.title }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+  <div class="nazilic-player__bottom">
+    <div class="nazilic-player__waveform" role="slider" tabindex="0" aria-label="{{ 'Position in song'|t }}" aria-valuemin="0" aria-valuenow="0" hidden></div>
+    <audio class="nazilic-player__audio" controls preload="none">
+      <source src="{{ audio_url }}" type="{{ mime_type }}">
+    </audio>
+    <div class="nazilic-player__status">
+      <span class="nazilic-player__time" hidden><span data-current>0:00</span> / <span data-duration>–:––</span></span>
+      <span class="nazilic-player__message" role="status"></span>
+      <span class="nazilic-player__plays"></span>
+    </div>
+  </div>
+</section>

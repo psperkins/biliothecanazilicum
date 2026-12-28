@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.field.node.songs.field_addendums
     - field.field.node.songs.field_additional_references
+    - field.field.node.songs.field_audio
     - field.field.node.songs.field_bandcamp_product
     - field.field.node.songs.field_collection
     - field.field.node.songs.field_image
@@ -17,6 +18,7 @@ dependencies:
     - field.field.node.songs.field_sd_breadcrumb_mode
     - field.field.node.songs.field_sd_breadcrumb_segments
     - field.field.node.songs.field_song_number
+    - field.field.node.songs.field_soundcloud_plays
     - field.field.node.songs.field_soundcloud_track
     - field.field.node.songs.field_vessel
     - node.type.songs
@@ -33,7 +35,9 @@ third_party_settings:
   field_group:
     group_song_data:
       children:
+        - field_audio
         - field_soundcloud_track
+        - field_soundcloud_plays
         - field_image
         - field_song_number
         - field_production_notes
@@ -104,6 +108,13 @@ content:
       info_label: ''
       parent_selection: 1
     third_party_settings: {  }
+  field_audio:
+    type: media_library_widget
+    weight: 1
+    region: content
+    settings:
+      media_types: {  }
+    third_party_settings: {  }
   field_bandcamp_product:
     type: tagify_entity_reference_autocomplete_widget
     weight: 26
@@ -166,6 +177,13 @@ content:
   field_song_number:
     type: number
     weight: 4
+    region: content
+    settings:
+      placeholder: ''
+    third_party_settings: {  }
+  field_soundcloud_plays:
+    type: number
+    weight: 3
     region: content
     settings:
       placeholder: ''

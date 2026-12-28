@@ -1,0 +1,29 @@
+uuid: 5982059f-2e1f-4999-a5c3-18d6c9ee96e0
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_audio
+    - media.type.audio_file
+    - node.type.songs
+id: node.songs.field_audio
+field_name: field_audio
+entity_type: node
+bundle: songs
+label: 'Audio File'
+description: 'The song as an MP3. When set, the site plays this instead of the SoundCloud track.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:media'
+  handler_settings:
+    target_bundles:
+      audio_file: audio_file
+    sort:
+      field: _none
+      direction: ASC
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

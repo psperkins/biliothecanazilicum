@@ -1,0 +1,44 @@
+nazilic_player.plays:
+  path: '/song-player/{node}/plays'
+  defaults:
+    _controller: 'Drupal\nazilic_player\Controller\PlayerController::plays'
+  methods: [GET]
+  requirements:
+    _entity_access: 'node.view'
+    node: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      node:
+        type: 'entity:node'
+
+nazilic_player.count:
+  path: '/song-player/{node}/plays'
+  defaults:
+    _controller: 'Drupal\nazilic_player\Controller\PlayerController::count'
+  methods: [POST]
+  requirements:
+    _entity_access: 'node.view'
+    _content_type_format: 'json'
+    node: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      node:
+        type: 'entity:node'
+
+nazilic_player.waveform:
+  path: '/song-player/{node}/waveform'
+  defaults:
+    _controller: 'Drupal\nazilic_player\Controller\PlayerController::saveWaveform'
+  methods: [POST]
+  requirements:
+    _entity_access: 'node.update'
+    _content_type_format: 'json'
+    _csrf_request_header_token: 'TRUE'
+    node: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      node:
+        type: 'entity:node'

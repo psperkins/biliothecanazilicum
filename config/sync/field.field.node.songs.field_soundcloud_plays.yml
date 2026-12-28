@@ -1,0 +1,23 @@
+uuid: 71d23740-271a-4ddd-ab10-2b518630034f
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_soundcloud_plays
+    - node.type.songs
+id: node.songs.field_soundcloud_plays
+field_name: field_soundcloud_plays
+entity_type: node
+bundle: songs
+label: 'SoundCloud Plays'
+description: 'Plays brought over from SoundCloud. Added to the plays counted on this site.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: 0
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

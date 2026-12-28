@@ -1,0 +1,5 @@
+services:
+  _defaults:
+    autowire: true
+  Drupal\nazilic_player\PlayCounter: {}
+  Drupal\nazilic_player\WaveformStorage: {}

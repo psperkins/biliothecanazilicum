@@ -1,0 +1,21 @@
+wavesurfer:
+  remote: https://github.com/katspaugh/wavesurfer.js
+  version: 8.1.7
+  license:
+    name: BSD-3-Clause
+    url: https://github.com/katspaugh/wavesurfer.js/blob/main/LICENSE
+    gpl-compatible: true
+  js:
+    js/vendor/wavesurfer.min.js: { minified: true }
+
+player:
+  version: 1.0.0
+  css:
+    component:
+      css/nazilic-player.css: {}
+  js:
+    js/nazilic-player.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - nazilic_player/wavesurfer
