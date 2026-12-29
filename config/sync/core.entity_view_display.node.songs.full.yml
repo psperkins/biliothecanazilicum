@@ -759,7 +759,7 @@ third_party_settings:
               component_attributes:
                 block_attributes:
                   id: ''
-                  class: mb-3
+                  class: 'bg-info-subtle border-start border-3 border-info px-4 pb-3 mb-4'
                   style: ''
                   data: ''
                 block_title_attributes:
@@ -995,6 +995,22 @@ third_party_settings:
                     class: null
                   scroll_effects:
                     class: null
+              component_attributes:
+                block_attributes:
+                  id: ''
+                  class: 'bg-info-subtle border-start border-3 border-info px-4 pt-3'
+                  style: ''
+                  data: ''
+                block_title_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
+                block_content_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
           5cfefad7-4204-408b-8b85-f3c416bfd725:
             uuid: 5cfefad7-4204-408b-8b85-f3c416bfd725
             region: second
