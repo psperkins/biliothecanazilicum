@@ -6,6 +6,7 @@ dependencies:
     - field.storage.node.field_song_number
     - node.type.songs
   module:
+    - nazilic_player
     - node
     - user
 id: songs_by_vessel
@@ -281,6 +282,14 @@ display:
     display_plugin: block
     position: 1
     display_options:
+      style:
+        type: nazilic_playlist
+        options: {  }
+      row:
+        type: fields
+      defaults:
+        style: false
+        row: false
       display_description: ''
       display_extenders: {  }
     cache_metadata:

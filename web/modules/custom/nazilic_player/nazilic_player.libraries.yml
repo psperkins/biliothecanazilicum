@@ -9,7 +9,7 @@ wavesurfer:
     js/vendor/wavesurfer.min.js: { minified: true }
 
 player:
-  version: 1.0.0
+  version: 1.1.0
   css:
     component:
       css/nazilic-player.css: {}
@@ -19,3 +19,15 @@ player:
     - core/drupal
     - core/once
     - nazilic_player/wavesurfer
+
+playlist:
+  version: 1.0.0
+  css:
+    component:
+      css/nazilic-playlist.css: {}
+  js:
+    js/nazilic-playlist.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - nazilic_player/player

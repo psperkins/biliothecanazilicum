@@ -1,3 +1,13 @@
+nazilic_player.totals:
+  path: '/song-player/plays'
+  defaults:
+    _controller: 'Drupal\nazilic_player\Controller\PlayerController::totals'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+  options:
+    no_cache: TRUE
+
 nazilic_player.plays:
   path: '/song-player/{node}/plays'
   defaults:

@@ -1,0 +1,3 @@
+views.style.nazilic_playlist:
+  type: views_style
+  label: 'Song playlist'

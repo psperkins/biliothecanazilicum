@@ -8,6 +8,7 @@ use Drupal\Component\Serialization\Json;
 use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
 use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\file\FileInterface;
@@ -36,12 +37,18 @@ final class PlayerController implements ContainerInjectionInterface {
    */
   private const MAX_PEAKS = 2000;
 
+  /**
+   * The most songs whose plays can be asked for at once.
+   */
+  private const MAX_SONGS = 100;
+
   public function __construct(
     private readonly PlayCounter $counter,
     private readonly WaveformStorage $waveforms,
     private readonly FloodInterface $flood,
     private readonly AccountInterface $currentUser,
     private readonly CacheTagsInvalidatorInterface $cacheTagsInvalidator,
+    private readonly EntityTypeManagerInterface $entityTypeManager,
   ) {}
 
   /**
@@ -50,6 +57,23 @@ final class PlayerController implements ContainerInjectionInterface {
   public function plays(NodeInterface $node): JsonResponse {
     $this->audioFile($node);
     return new JsonResponse(['plays' => $this->counter->total($node)]);
+  }
+
+  /**
+   * Returns the total plays of several songs, by song ID.
+   */
+  public function totals(Request $request): JsonResponse {
+    $ids = array_filter(explode(',', $request->query->getString('songs')), ctype_digit(...));
+    if (!$ids || count($ids) > self::MAX_SONGS) {
+      throw new BadRequestHttpException('Give between 1 and ' . self::MAX_SONGS . ' song IDs.');
+    }
+    $totals = [];
+    foreach ($this->entityTypeManager->getStorage('node')->loadMultiple($ids) as $song) {
+      if ($song->hasField('field_audio') && !$song->get('field_audio')->isEmpty() && $song->access('view')) {
+        $totals[$song->id()] = $this->counter->total($song);
+      }
+    }
+    return new JsonResponse(['plays' => (object) $totals]);
   }
 
   /**
