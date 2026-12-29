@@ -128,6 +128,22 @@ third_party_settings:
                     class: null
                   scroll_effects:
                     class: null
+              component_attributes:
+                block_attributes:
+                  id: ''
+                  class: 'bg-info-subtle border-start border-3 border-info px-4 pt-3'
+                  style: ''
+                  data: ''
+                block_title_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
+                block_content_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
           0a612163-80d2-43d9-8e35-b6bd73a46f8e:
             uuid: 0a612163-80d2-43d9-8e35-b6bd73a46f8e
             region: content
@@ -233,6 +249,22 @@ third_party_settings:
                     class: null
                   scroll_effects:
                     class: null
+              component_attributes:
+                block_attributes:
+                  id: ''
+                  class: 'bg-info-subtle border-start border-3 border-info px-4 pb-3 mb-4'
+                  style: ''
+                  data: ''
+                block_title_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
+                block_content_attributes:
+                  id: ''
+                  class: ''
+                  style: ''
+                  data: ''
           88298d86-baf8-422d-8913-c27dfbaa9131:
             uuid: 88298d86-baf8-422d-8913-c27dfbaa9131
             region: content

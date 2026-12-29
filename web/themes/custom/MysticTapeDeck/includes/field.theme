@@ -14,17 +14,41 @@ use Drupal\media\MediaInterface;
  * Makes the title of the page's own content its main heading. The same field
  * stays an h2 when the content is shown inside another page.
  *
- * Also adds captions to images shown with the ImageLightbox formatter.
+ * Also adds captions to images shown with the ImageLightbox formatter, and
+ * styles the details of songs and albums.
  */
 function MysticTapeDeck_preprocess_field(array &$variables): void {
   if (($variables['element']['#formatter'] ?? '') === 'mediaimagelightbox') {
     _mystic_tape_deck_add_image_captions($variables);
   }
+  _mystic_tape_deck_style_details($variables);
   if (!in_array($variables['field_name'], ['title', 'name'], TRUE)) {
     return;
   }
   $variables['#cache']['contexts'][] = 'route';
   $variables['is_page_heading'] = _mystic_tape_deck_is_page_entity($variables['element']['#object'] ?? NULL);
+}
+
+/**
+ * Styles the details box on song and album pages.
+ *
+ * The box itself comes from classes set on the blocks in Layout Builder.
+ */
+function _mystic_tape_deck_style_details(array &$variables): void {
+  $details = [
+    'node.songs' => ['field_vessel', 'field_collection'],
+    'taxonomy_term.vessel' => ['field_collection', 'field_year_of_release'],
+  ];
+  $type = $variables['element']['#entity_type'] . '.' . $variables['element']['#bundle'];
+  if ($variables['label_display'] !== 'inline' || !in_array($variables['field_name'], $details[$type] ?? [], TRUE)) {
+    return;
+  }
+  $variables['field_title_utility_classes'] = ['fw-bold', 'me-2'];
+  if ($variables['field_type'] === 'entity_reference') {
+    foreach ($variables['items'] as &$item) {
+      $item['content']['#attributes']['class'][] = 'link-dark';
+    }
+  }
 }
 
 /**
