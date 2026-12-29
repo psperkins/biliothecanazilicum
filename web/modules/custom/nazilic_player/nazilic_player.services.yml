@@ -3,3 +3,4 @@ services:
     autowire: true
   Drupal\nazilic_player\PlayCounter: {}
   Drupal\nazilic_player\WaveformStorage: {}
+  Drupal\nazilic_player\SongInfo: {}

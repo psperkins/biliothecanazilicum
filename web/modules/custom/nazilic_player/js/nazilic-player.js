@@ -47,6 +47,12 @@
     };
 
     audio.addEventListener('playing', mark);
+    // A different song starts from nothing.
+    audio.addEventListener('emptied', () => {
+      heard = 0;
+      counted = false;
+      mark();
+    });
     audio.addEventListener('timeupdate', () => {
       if (!audio.paused) {
         listen();
@@ -104,79 +110,75 @@
     return { peaks, duration: decoded.duration };
   }
 
-  async function start(player) {
-    const settings = JSON.parse(player.dataset.nazilicPlayer);
+  /**
+   * Prepares a stored waveform for drawing.
+   */
+  function shape(peaks) {
+    if (!peaks) {
+      // A low, even line until an editor has opened the song's page.
+      return [new Array(PEAKS).fill(0.1)];
+    }
+    const contrasted = peaks.map((peak) => peak ** CONTRAST);
+    const loudest = contrasted.reduce((most, peak) => Math.max(most, peak), 0) || 1;
+    return [contrasted.map((peak) => peak / loudest)];
+  }
+
+  /**
+   * Waits until the browser knows how long the song is.
+   */
+  async function readDuration(audio) {
+    if (!Number.isFinite(audio.duration)) {
+      audio.preload = 'metadata';
+      await new Promise((resolve) => {
+        audio.addEventListener('loadedmetadata', resolve, { once: true });
+        audio.load();
+      });
+    }
+    return audio.duration;
+  }
+
+  /**
+   * Sends a play to be counted and returns the song's new total.
+   */
+  async function countPlay(url) {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+      keepalive: true,
+    });
+    if (!response.ok) {
+      throw new Error(`Play was not counted: ${response.status}`);
+    }
+    return (await response.json()).plays;
+  }
+
+  const formatPlays = (plays) => Drupal.formatPlural(plays, '1 play', '@count plays');
+
+  /**
+   * Replaces the browser's controls with the waveform and play button.
+   */
+  function connect(player, { url, peaks, duration }) {
     const find = (name) => player.querySelector(`.nazilic-player__${name}`);
     const audio = find('audio');
     const toggle = find('toggle');
     const waveform = find('waveform');
     const message = find('message');
     const current = player.querySelector('[data-current]');
-    const total = player.querySelector('[data-duration]');
-    const url = audio.querySelector('source').src;
-
-    const showPlays = ({ plays }) => {
-      find('plays').textContent = Drupal.formatPlural(plays, '1 play', '@count plays');
-    };
-    fetch(settings.playsUrl)
-      .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
-      .then(showPlays)
-      .catch(() => {});
-
-    watchListening(audio, () => {
-      fetch(settings.playsUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: '{}',
-        keepalive: true,
-      })
-        .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
-        .then(showPlays)
-        .catch(() => {});
-    });
-
-    let { peaks, duration } = settings;
-    let normalize = true;
-    if (!peaks && settings.waveformUrl) {
-      message.textContent = Drupal.t('Drawing the waveform…');
-      try {
-        ({ peaks, duration } = await createWaveform(url, settings));
-        message.textContent = '';
-      } catch (error) {
-        console.error(error);
-        message.textContent = Drupal.t('The waveform could not be created.');
-      }
-    }
-    if (!peaks) {
-      // A low, even line until an editor has opened the page.
-      peaks = new Array(PEAKS).fill(0.1);
-      normalize = false;
-      if (!Number.isFinite(audio.duration)) {
-        audio.preload = 'metadata';
-        await new Promise((resolve) => {
-          audio.addEventListener('loadedmetadata', resolve, { once: true });
-          audio.load();
-        });
-      }
-      duration = audio.duration;
-    }
 
     audio.controls = false;
     audio.hidden = true;
     toggle.hidden = false;
     waveform.hidden = false;
     find('time').hidden = false;
-    total.textContent = clock(duration);
-    waveform.setAttribute('aria-valuemax', Math.round(duration));
 
     const wavesurfer = WaveSurfer.create({
       container: waveform,
       media: audio,
       url,
-      peaks: [normalize ? peaks.map((peak) => peak ** CONTRAST) : peaks],
+      peaks: shape(peaks),
       duration,
       height: 96,
-      normalize,
       barWidth: 2,
       barGap: 2,
       barRadius: 2,
@@ -191,16 +193,21 @@
       player.classList.toggle('is-playing', playing);
       toggle.setAttribute('aria-label', playing ? Drupal.t('Pause') : Drupal.t('Play'));
     };
-    wavesurfer.on('play', () => showState(true));
-    wavesurfer.on('pause', () => showState(false));
-    wavesurfer.on('finish', () => showState(false));
-    wavesurfer.on('timeupdate', (time) => {
+    const showTime = (time) => {
       const text = clock(time);
       if (current.textContent !== text) {
         current.textContent = text;
         waveform.setAttribute('aria-valuenow', Math.floor(time));
         waveform.setAttribute('aria-valuetext', text);
       }
+    };
+    wavesurfer.on('play', () => showState(true));
+    wavesurfer.on('pause', () => showState(false));
+    wavesurfer.on('finish', () => showState(false));
+    wavesurfer.on('timeupdate', showTime);
+    wavesurfer.on('ready', (length) => {
+      player.querySelector('[data-duration]').textContent = clock(length);
+      waveform.setAttribute('aria-valuemax', Math.round(length));
     });
     wavesurfer.on('error', () => {
       message.textContent = Drupal.t('This song could not be played.');
@@ -209,20 +216,61 @@
     toggle.addEventListener('click', () => wavesurfer.playPause().catch(() => {}));
     waveform.addEventListener('keydown', (event) => {
       const time = wavesurfer.getCurrentTime();
+      const length = wavesurfer.getDuration();
       const target = {
         ArrowLeft: time - 5,
         ArrowDown: time - 5,
         ArrowRight: time + 5,
         ArrowUp: time + 5,
         Home: 0,
-        End: duration,
+        End: length,
       }[event.key];
       if (target !== undefined) {
         event.preventDefault();
-        wavesurfer.setTime(Math.max(0, Math.min(duration, target)));
+        wavesurfer.setTime(Math.max(0, Math.min(length, target)));
       }
     });
+    return wavesurfer;
   }
+
+  async function start(player) {
+    const settings = JSON.parse(player.dataset.nazilicPlayer);
+    const find = (name) => player.querySelector(`.nazilic-player__${name}`);
+    const audio = find('audio');
+    const message = find('message');
+    const url = audio.querySelector('source').src;
+
+    const showPlays = (plays) => {
+      find('plays').textContent = formatPlays(plays);
+    };
+    fetch(settings.playsUrl)
+      .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+      .then(({ plays }) => showPlays(plays))
+      .catch(() => {});
+
+    watchListening(audio, () => {
+      countPlay(settings.playsUrl)
+        .then(showPlays)
+        .catch(() => {});
+    });
+
+    let { peaks, duration } = settings;
+    if (!peaks && settings.waveformUrl) {
+      message.textContent = Drupal.t('Drawing the waveform…');
+      try {
+        ({ peaks, duration } = await createWaveform(url, settings));
+        message.textContent = '';
+      } catch (error) {
+        console.error(error);
+        message.textContent = Drupal.t('The waveform could not be created.');
+      }
+    }
+    duration = duration || (await readDuration(audio));
+    connect(player, { url, peaks, duration });
+  }
+
+  // Shared with the playlist.
+  Drupal.nazilicPlayer = { connect, countPlay, formatPlays, shape, watchListening };
 
   Drupal.behaviors.nazilicPlayer = {
     attach(context) {

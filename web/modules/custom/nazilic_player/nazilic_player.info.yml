@@ -8,3 +8,4 @@ dependencies:
   - drupal:image
   - drupal:media
   - drupal:node
+  - drupal:views

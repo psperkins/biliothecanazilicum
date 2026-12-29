@@ -1,0 +1,79 @@
+{#
+/**
+ * @file
+ * The album playlist: one player, and the list of songs it plays.
+ *
+ * Without JavaScript, visitors get the browser's own controls for the first
+ * song and a list of links to the song pages.
+ * To change this in the theme, copy it to the theme's templates folder.
+ *
+ * Available variables:
+ * - title: The first playable song's title.
+ * - album: The album's name, if all songs are on the same one.
+ * - audio_url, mime_type: The first playable song's audio file.
+ * - background_url: The album's image, if any.
+ * - links: Buttons to show, each with a url and title.
+ * - tracks: All songs, each with a number, title, url, duration, and an index
+ *   that is empty when the song has no audio.
+ * - settings: Data for the script.
+ */
+#}
+<section class="nazilic-playlist" aria-label="{{ 'Playlist: @title'|t({'@title': album ?: title}) }}" data-nazilic-playlist="{{ settings|json_encode }}">
+  <div class="nazilic-player">
+    {% if background_url %}
+      <img class="nazilic-player__background" src="{{ background_url }}" alt="">
+    {% endif %}
+    <div class="nazilic-player__top">
+      <button type="button" class="nazilic-player__skip" data-previous aria-label="{{ 'Previous song'|t }}" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zm13 0v14L9 12z"/></svg>
+      </button>
+      <button type="button" class="nazilic-player__toggle" aria-label="{{ 'Play'|t }}" hidden>
+        <svg class="nazilic-player__icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="nazilic-player__icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+      </button>
+      <button type="button" class="nazilic-player__skip" data-next aria-label="{{ 'Next song'|t }}" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg>
+      </button>
+      <div class="nazilic-player__names">
+        <span class="nazilic-player__title">{{ title }}</span>
+        {% if album %}<span class="nazilic-player__album">{{ album }}</span>{% endif %}
+      </div>
+      {% if links %}
+        <div class="nazilic-player__links">
+          {% for link in links %}
+            <a class="btn btn-primary" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.title }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+    <div class="nazilic-player__bottom">
+      <div class="nazilic-player__waveform" role="slider" tabindex="0" aria-label="{{ 'Position in song'|t }}" aria-valuemin="0" aria-valuenow="0" hidden></div>
+      <audio class="nazilic-player__audio" controls preload="none">
+        <source src="{{ audio_url }}" type="{{ mime_type }}">
+      </audio>
+      <div class="nazilic-player__status">
+        <span class="nazilic-player__time" hidden><span data-current>0:00</span> / <span data-duration>–:––</span></span>
+        <span class="nazilic-player__message" role="status"></span>
+        <span class="nazilic-player__plays"></span>
+      </div>
+    </div>
+  </div>
+  <ol class="nazilic-playlist__tracks" role="list">
+    {% for track in tracks %}
+      <li class="nazilic-playlist__track"{% if track.index is not null %} data-track="{{ track.index }}"{% endif %}>
+        <span class="nazilic-playlist__number">
+          {%- if track.index is not null -%}
+            <button type="button" class="nazilic-playlist__play" aria-label="{{ 'Play @title'|t({'@title': track.title}) }}" hidden>
+              <svg class="nazilic-playlist__icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <svg class="nazilic-playlist__icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+            </button>
+          {%- endif -%}
+          <span>{{ track.number }}</span>
+        </span>
+        <span class="nazilic-playlist__title"><a href="{{ track.url }}">{{ track.title }}</a></span>
+        <span class="nazilic-playlist__plays"></span>
+        <span class="nazilic-playlist__duration">{{ track.duration }}</span>
+      </li>
+    {% endfor %}
+  </ol>
+</section>

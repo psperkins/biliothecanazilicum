@@ -28,18 +28,18 @@ final class NazilicPlayerHooks {
    */
   #[Hook('theme')]
   public function theme(): array {
+    $variables = [
+      'title' => NULL,
+      'album' => NULL,
+      'audio_url' => NULL,
+      'mime_type' => NULL,
+      'background_url' => NULL,
+      'links' => [],
+      'settings' => [],
+    ];
     return [
-      'nazilic_player' => [
-        'variables' => [
-          'title' => NULL,
-          'album' => NULL,
-          'audio_url' => NULL,
-          'mime_type' => NULL,
-          'background_url' => NULL,
-          'links' => [],
-          'settings' => [],
-        ],
-      ],
+      'nazilic_player' => ['variables' => $variables],
+      'nazilic_playlist' => ['variables' => $variables + ['tracks' => []]],
     ];
   }
 
