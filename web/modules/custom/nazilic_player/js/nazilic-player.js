@@ -11,6 +11,9 @@
   // How strongly to separate loud from quiet when drawing. 1 is unchanged;
   // higher values make quiet passages smaller.
   const CONTRAST = 1.75;
+  // Addresses of local copies of the site, whose plays Google Analytics should
+  // not see.
+  const LOCAL_SITE = /(^|\.)(ddev\.site|localhost|127\.0\.0\.1)$/;
 
   const clock = (seconds) => {
     const whole = Math.floor(seconds || 0);
@@ -138,6 +141,18 @@
   }
 
   /**
+   * Tells Google Analytics about a counted play.
+   *
+   * Nothing is sent to Google unless the visitor allows it: until then, the
+   * event only waits in the page.
+   */
+  function reportPlay({ title, album }) {
+    if (typeof window.gtag === 'function' && !LOCAL_SITE.test(window.location.hostname)) {
+      window.gtag('event', 'song_play', { song_title: title, album: album || '(none)' });
+    }
+  }
+
+  /**
    * Sends a play to be counted and returns the song's new total.
    */
   async function countPlay(url) {
@@ -150,7 +165,11 @@
     if (!response.ok) {
       throw new Error(`Play was not counted: ${response.status}`);
     }
-    return (await response.json()).plays;
+    const { plays, counted, song } = await response.json();
+    if (counted) {
+      reportPlay(song);
+    }
+    return plays;
   }
 
   const formatPlays = (plays) => Drupal.formatPlural(plays, '1 play', '@count plays');
