@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\nazilic_player\Controller;
 
 use Drupal\Component\Serialization\Json;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
 use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
@@ -13,6 +14,7 @@ use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\file\FileInterface;
 use Drupal\nazilic_player\PlayCounter;
+use Drupal\nazilic_player\SongInfo;
 use Drupal\nazilic_player\WaveformStorage;
 use Drupal\node\NodeInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -45,6 +47,7 @@ final class PlayerController implements ContainerInjectionInterface {
   public function __construct(
     private readonly PlayCounter $counter,
     private readonly WaveformStorage $waveforms,
+    private readonly SongInfo $songInfo,
     private readonly FloodInterface $flood,
     private readonly AccountInterface $currentUser,
     private readonly CacheTagsInvalidatorInterface $cacheTagsInvalidator,
@@ -87,7 +90,15 @@ final class PlayerController implements ContainerInjectionInterface {
       $this->flood->register($event);
       $this->counter->add($node);
     }
-    return new JsonResponse(['plays' => $this->counter->total($node), 'counted' => $counted]);
+    return new JsonResponse([
+      'plays' => $this->counter->total($node),
+      'counted' => $counted,
+      // For Google Analytics.
+      'song' => [
+        'title' => trim((string) $node->label()),
+        'album' => $this->songInfo->reference($node, 'field_vessel', new CacheableMetadata())?->label(),
+      ],
+    ]);
   }
 
   /**

@@ -9,7 +9,7 @@ wavesurfer:
     js/vendor/wavesurfer.min.js: { minified: true }
 
 player:
-  version: 1.1.0
+  version: 1.2.0
   css:
     component:
       css/nazilic-player.css: {}
